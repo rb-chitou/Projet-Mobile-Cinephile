@@ -1,4 +1,4 @@
-# Lab 2:  Intents, Fragments
+# Lab 2 -  Intents, Fragments
 
 ## Instructions
 

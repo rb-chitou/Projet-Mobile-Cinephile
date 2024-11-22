@@ -1,4 +1,4 @@
-# Lab 1: Activities and Layouts
+# Lab 1 - Activities and Layouts
 
 ## Instructions 
 

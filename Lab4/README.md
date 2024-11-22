@@ -1,4 +1,4 @@
-# Lab 4:  API request using Retrofit, ViewModel
+# Lab 4 - API request using Retrofit, ViewModel
 
 ## Instructions
 

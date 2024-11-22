@@ -1,4 +1,4 @@
-# Lab 3:  RecyclerView
+# Lab 3 - RecyclerView
 
 ## Instructions
 
