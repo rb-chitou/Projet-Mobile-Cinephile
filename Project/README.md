@@ -15,7 +15,8 @@ Develop an app that uses the Deezer API to allow users to:
 - This project must be completed in pairs
 - You can develop your project in the `Project` folder of your `mobile-application-development` git repository
 - Don't forget to commit and push your final project 
-- Communicate the **composition of the group** and the **link to the git repository** via email to `b.naegel@unistra.fr`
+- Fill this shared document and indicate your pair composition and the link to your repository: 
+https://docs.google.com/spreadsheets/d/1SxLdxGIRhvw_omxhBlPVjo-pAha6nKkkA6BALNxQL-g/edit?gid=0#gid=0
 - Project deadline: **20th December**. Any commits made after this deadline will not be considered
 - Projects demonstrations will be held online the 20th December between 12h45-14h15 and 14h30-16h00. A schedule with your presentation time will be provided.
 
