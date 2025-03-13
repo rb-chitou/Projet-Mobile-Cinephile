@@ -1,4 +1,4 @@
-# Lab 3 - RecyclerView
+# Lab 3:  RecyclerView
 
 ## Instructions
 
@@ -106,6 +106,19 @@ To use `Glide` in your project you need to follow these steps:
     ```gradle
     implementation(libs.glide)
     ```
+
+2. Add the following lines to your `libs.versions.toml`:
+
+```
+[versions]
+...
+glide = "4.16.0"
+
+[libraries]
+
+glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
+
+```
 
 2. Import the library in your activity:
     ```kotlin
