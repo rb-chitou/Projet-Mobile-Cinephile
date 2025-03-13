@@ -1,6 +1,6 @@
-# Mobile Application Development Labs
+# Mobile application development
 
-Welcome to the Mobile Application Development labs!
+Welcome to the Mobile programming development course!
 
 In this repository you will find the resources necessary for the realization of the labs.
 
@@ -8,7 +8,7 @@ In this repository you will find the resources necessary for the realization of 
 ## Tutorial git
 
 First of all, make a **fork** of this repository with the visibility level `Private` so that you have a copy of it in which you can add your work.
-Once this **fork** is done, share it with your teacher by going to the `Members` section of your repository and adding `b.naegel@unistra.fr` as a `Reporter`.
+Once this **fork** is done, share it with your teacher by going to the `Members` section of your repository and adding it as a `Reporter`.
 
 Check again that the visibility of your project is `Private`.
 
@@ -16,9 +16,9 @@ Check again that the visibility of your project is `Private`.
 
 You can now **clone** your repository on your working machine in order to have a local workspace:
 ```sh
-git clone https://git.unistra.fr/b.naegel/mobile-application-development.git
+git clone https://git.unistra.fr/[your login]/mobile-development.git
 ```
-You will then have a `mobile-application-development/` folder that contains a local copy of your repository.
+You will then have a `mobile-development/` folder that contains a local copy of your repository.
 
 
 ---
@@ -52,10 +52,9 @@ A **commit** is actually a set of **diff** (additions/deletions) on files.
 
 Once you are happy with your modifications and have added for the next **commit** all the desired files, you can actually make this new **commit**:
 ```sh
-git commit -m"Commit message"
+git commit
 ```
-
-If you omit a commit message, your default text editor will open so that you can enter a **comment** (mandatory) accompanying the commit.
+Your default text editor will open so that you can enter a **comment** (mandatory) accompanying the commit.
 
 ---
 
@@ -75,36 +74,4 @@ git pull
 ```
 
 This command will fetch from the default remote ("origin") the commits you do not yet have locally and update your working copy so that it includes these new commits.
-
-
----
-
-Modifications may be made to the reference repository from which you forked your repository.
-To retrieve these changes, you can add a new remote to the configuration of your local repository:
-
-```sh
-git remote add upstream https://git.unistra.fr/b.naegel/mobile-application-development.git
-```
-
-Here, upstream is the name chosen for this new remote (you could have chosen another name).
-It is generally the name given to the reference repository from which you forked your own.
-
-You can confirm that it has been added by running the following command (which lists the known remotes):
-
-```sh
-git remote -v
-```
-
-To fetch the commits added by your instructors to the reference repository, you can now run:
-
-```sh
-git pull upstream main
-```
-
-Here, main is the name of the branch you are working in.
-
-
-
-
-
 
