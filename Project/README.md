@@ -16,7 +16,7 @@ Develop an app that uses the Deezer API to allow users to:
 - You can develop your project in the `Project` folder of your `mobile-application-development` git repository
 - Don't forget to commit and push your final project 
 - Fill this shared document and indicate your pair composition and the link to your repository: 
-https://docs.google.com/spreadsheets/d/1SxLdxGIRhvw_omxhBlPVjo-pAha6nKkkA6BALNxQL-g/edit?gid=0#gid=0
+https://docs.google.com/spreadsheets/d/1tK3rzjlDuCQ7-Th3eW9tAywaFMwLrN9vXAwL_oqhf0g/edit?usp=sharing
 - Project deadline: **23th May**. Any commits made after this deadline will not be considered
 - Projects demonstrations will be held the 26th May. A schedule with your presentation time will be provided.
 
