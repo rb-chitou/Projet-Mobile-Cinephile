@@ -145,6 +145,7 @@ Some screens are not described in detail: it’s up to you to propose implementa
 
 Your project must:
 
+- be developed for Android using native code (Kotlin)
 - be robust to configuration changes
 - contain at least one RecyclerView 
 - contain at least one ViewModel
