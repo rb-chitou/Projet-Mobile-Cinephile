@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">ContactListApp</string>
+    <string name="photo_du_contact">Photo du contact</string>
+    <string name="john_doe">John Doe</string>
+    <string name="_1234_elm_street">1234 Elm Street</string>
+    <string name="_555_123_4567">(555) 123-4567</string>
+    <string name="j_doe_unistra_fr">j.doe@unistra.fr</string>
+    <string name="name">Name</string>
+    <string name="address">Address</string>
+    <string name="phone">Phone</string>
+    <string name="email">Email</string>
+    <string name="save_contact">Save Contact</string>
+    <string name="bouton_ajouter_contact">bouton ajouter contact</string>
+</resources>
