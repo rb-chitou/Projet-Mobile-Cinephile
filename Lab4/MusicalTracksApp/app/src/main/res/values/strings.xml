@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">MusicalTracksApp</string>
+    <string name="cover">Cover</string>
+    <string name="albumtitle">AlbumTitle</string>
+    <string name="song_title">Song Title</string>
+    <string name="artist">Artist</string>
+</resources>
