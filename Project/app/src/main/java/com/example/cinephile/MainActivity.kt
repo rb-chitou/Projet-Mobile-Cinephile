@@ -1,22 +1,40 @@
 package com.example.cinephile
 
 import android.os.Bundle
-import androidx.activity.enableEdgeToEdge
+import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-
-import com.bumptech.glide.Glide
+import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.ui.setupWithNavController
+import com.example.cinephile.data.database.AppDatabase
+import com.google.android.material.bottomnavigation.BottomNavigationView
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContentView(R.layout.activity_main)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
+
+        // TEST : Vérifier que les films sont bien dans la BDD
+        lifecycleScope.launch {
+            val database = AppDatabase.getDatabase(this@MainActivity)
+            val movies = database.movieDao().getRatedMovies().first()
+            Log.d("Cinephile", "✅ Nombre de films dans la BDD : ${movies.size}")
+
+            // Afficher les 5 premiers films
+            movies.take(5).forEach { movie ->
+                Log.d("Cinephile", "📽️ ${movie.title} (${movie.releaseDate})")
+            }
         }
+
+        // Setup Navigation
+        val navHostFragment = supportFragmentManager
+            .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+        val navController = navHostFragment.navController
+
+        val bottomNav = findViewById<BottomNavigationView>(R.id.bottom_navigation)
+        bottomNav.setupWithNavController(navController)
     }
 }
