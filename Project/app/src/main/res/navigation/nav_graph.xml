@@ -4,17 +4,23 @@
     android:id="@+id/nav_graph"
     app:startDestination="@id/searchFragment">
 
-    <!-- Fragment de recherche (écran de départ) -->
     <fragment
         android:id="@+id/searchFragment"
-        android:name="com.example.cinephile.ui.search.SearchFragment"
-        android:label="Search Movies" />
+        android:name="com.example.cinephile.ui.search.SearchFragment">
+        <action
+            android:id="@+id/action_search_to_details"
+            app:destination="@id/detailsFragment" />
+    </fragment>
 
-    <!-- Fragment détails d'un film -->
     <fragment
         android:id="@+id/detailsFragment"
         android:name="com.example.cinephile.ui.details.DetailsFragment"
-        android:label="Movie Details" />
+        android:label="Movie Details">
+        <argument
+            android:name="movieId"
+            app:argType="integer"
+            android:defaultValue="-1" />
+    </fragment>
 
     <!-- Fragment liste des watchlists -->
     <fragment
