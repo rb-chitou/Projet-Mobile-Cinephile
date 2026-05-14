@@ -20,13 +20,24 @@
     <fragment
         android:id="@+id/watchlistFragment"
         android:name="com.example.cinephile.ui.watchlist.WatchlistFragment"
-        android:label="My Watchlists" />
+        android:label="My Watchlists">
+        <action
+            android:id="@+id/action_watchlistFragment_to_watchlistDetailsFragment"
+            app:destination="@id/watchlistDetailsFragment" />
+    </fragment>
 
     <!-- Fragment détails d'une watchlist -->
     <fragment
         android:id="@+id/watchlistDetailsFragment"
         android:name="com.example.cinephile.ui.watchlistdetails.WatchlistDetailsFragment"
-        android:label="Watchlist Details" />
+        android:label="Watchlist Details">
+        <argument
+            android:name="watchlistId"
+            app:argType="integer" />
+        <argument
+            android:name="watchlistName"
+            app:argType="string" />
+    </fragment>
 
     <!-- Fragment quiz -->
     <fragment

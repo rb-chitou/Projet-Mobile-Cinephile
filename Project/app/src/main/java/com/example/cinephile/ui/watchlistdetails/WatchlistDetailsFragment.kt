@@ -6,22 +6,43 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.example.cinephile.R
 
-/**
- * WatchlistDetailsFragment - Films d'une watchlist spécifique
- * TODO: RecyclerView des films, bouton supprimer
- */
 class WatchlistDetailsFragment : Fragment() {
+
+    private val viewModel: WatchlistDetailsViewModel by viewModels()
+    private lateinit var adapter: WatchlistDetailsAdapter
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        val textView = TextView(requireContext())
-        textView.text = "📋 Watchlist Details\n\nTODO: Afficher films de la watchlist"
-        textView.textSize = 20f
-        textView.setPadding(32, 32, 32, 32)
-        return textView
+    ): View {
+        return inflater.inflate(R.layout.fragment_watchlist_details, container, false)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        val watchlistId = arguments?.getInt("watchlistId") ?: return
+        val watchlistName = arguments?.getString("watchlistName") ?: ""
+
+        view.findViewById<TextView>(R.id.watchlist_title_tv).text = watchlistName
+
+        adapter = WatchlistDetailsAdapter(
+            movies = emptyList(),
+            onDelete = { movie -> viewModel.removeMovie(movie) }
+        )
+
+        val recyclerView = view.findViewById<RecyclerView>(R.id.movies_rv)
+        recyclerView.layoutManager = LinearLayoutManager(requireContext())
+        recyclerView.adapter = adapter
+
+        viewModel.getMoviesInWatchlist(watchlistId).observe(viewLifecycleOwner) { list ->
+            adapter.updateList(list)
+        }
     }
 }
