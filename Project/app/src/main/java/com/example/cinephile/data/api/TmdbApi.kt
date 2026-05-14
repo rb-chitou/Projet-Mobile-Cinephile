@@ -24,12 +24,14 @@ interface TmdbApi {
     ): MovieResponse
 
     /**
-     * Rechercher des films par année
+     * Rechercher des films par année de sortie
+     * Utilise primary_release_year pour filtrer UNIQUEMENT les films de cette année
      */
     @GET("discover/movie")
     suspend fun searchMoviesByYear(
         @Query("api_key") apiKey: String,
-        @Query("year") year: Int,
+        @Query("primary_release_year") year: Int,
+        @Query("sort_by") sortBy: String = "popularity.desc",
         @Query("page") page: Int = 1
     ): MovieResponse
 
@@ -40,6 +42,18 @@ interface TmdbApi {
     suspend fun searchMoviesByGenre(
         @Query("api_key") apiKey: String,
         @Query("with_genres") genreId: Int,
+        @Query("page") page: Int = 1
+    ): MovieResponse
+
+    /**
+     * Rechercher des films par note minimale
+     * @param minRating Note minimale sur 10 (TMDB utilise 0-10)
+     */
+    @GET("discover/movie")
+    suspend fun searchMoviesByRating(
+        @Query("api_key") apiKey: String,
+        @Query("vote_average.gte") minRating: Double,
+        @Query("sort_by") sortBy: String = "vote_average.desc",
         @Query("page") page: Int = 1
     ): MovieResponse
 
@@ -55,7 +69,7 @@ interface TmdbApi {
     ): MovieDetails
 
     /**
-     * Films populaires (pour tester)
+     * Films populaires
      */
     @GET("movie/popular")
     suspend fun getPopularMovies(

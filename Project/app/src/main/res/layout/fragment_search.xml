@@ -4,37 +4,122 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="16dp"
-    android:background="?android:attr/colorBackground">
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingTop="40dp"
+    android:background="@color/background"
+    android:fitsSystemWindows="true">
 
-    <!-- Barre de recherche -->
-    <EditText
-        android:id="@+id/searchEditText"
+    <!-- Barre de recherche principale avec flèche -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Search movies..."
-        android:inputType="text"
-        android:minHeight="48dp"
-        android:padding="12dp"
-        android:textColor="@android:color/white"
-        android:textColorHint="#AAAAAA"
-        android:background="@android:drawable/edit_text" />
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
 
-    <!-- Filtres -->
-    <Spinner
-        android:id="@+id/filterSpinner"
+        <!-- Champ de recherche -->
+        <EditText
+            android:id="@+id/searchEditText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="Search movies..."
+            android:inputType="text"
+            android:minHeight="48dp"
+            android:padding="12dp"
+            android:textColor="#000000"
+            android:textColorHint="#999999"
+            android:background="@android:drawable/edit_text"
+            android:imeOptions="actionSearch" />
+
+        <!-- Bouton flèche filtres avancés -->
+        <ImageButton
+            android:id="@+id/advancedFiltersButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@android:drawable/arrow_down_float"
+            android:contentDescription="Advanced filters"
+            app:tint="@color/on_background" />
+
+    </LinearLayout>
+
+    <!-- Zone de filtres avancés (collapsible) -->
+    <LinearLayout
+        android:id="@+id/advancedFiltersLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="48dp"
-        android:layout_marginTop="8dp" />
-
-    <!-- Bouton recherche -->
-    <Button
-        android:id="@+id/searchButton"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:orientation="vertical"
         android:layout_marginTop="8dp"
-        android:text="Search" />
+        android:padding="16dp"
+        android:background="@color/surface"
+        android:visibility="gone">
+
+        <!-- Titre -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Advanced Filters"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@color/on_surface"
+            android:layout_marginBottom="16dp" />
+
+        <!-- TRIER PAR -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Sort by"
+            android:textSize="14sp"
+            android:textColor="@color/text_secondary"
+            android:layout_marginBottom="4dp" />
+
+        <Spinner
+            android:id="@+id/sortBySpinner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:background="@android:drawable/btn_dropdown"
+            android:popupBackground="@color/surface"
+            android:layout_marginBottom="16dp" />
+
+        <!-- FILTRER PAR - Type de filtre -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Filter by"
+            android:textSize="14sp"
+            android:textColor="@color/text_secondary"
+            android:layout_marginBottom="4dp" />
+
+        <Spinner
+            android:id="@+id/filterTypeSpinner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:background="@android:drawable/btn_dropdown"
+            android:popupBackground="@color/surface"
+            android:layout_marginBottom="8dp" />
+
+        <!-- FILTRER PAR - Valeur du filtre (dynamique) -->
+        <Spinner
+            android:id="@+id/filterValueSpinner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:background="@android:drawable/btn_dropdown"
+            android:popupBackground="@color/surface"
+            android:layout_marginBottom="16dp" />
+
+        <!-- Bouton Appliquer -->
+        <Button
+            android:id="@+id/applyFiltersButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Apply Filters" />
+
+    </LinearLayout>
 
     <!-- RecyclerView en grille -->
     <androidx.recyclerview.widget.RecyclerView
@@ -43,6 +128,8 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:layout_marginTop="16dp"
+        android:clipToPadding="false"
+        android:paddingBottom="16dp"
         app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
         app:spanCount="2" />
 

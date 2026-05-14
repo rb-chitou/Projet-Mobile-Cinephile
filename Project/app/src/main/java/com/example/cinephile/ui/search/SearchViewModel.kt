@@ -10,32 +10,47 @@ import com.example.cinephile.utils.Constants
 import kotlinx.coroutines.launch
 
 /**
- * SearchViewModel - Gère la recherche de films via l'API TMDB
+ * SearchViewModel avec pagination (Load More)
  */
 class SearchViewModel : ViewModel() {
 
-    // LiveData privé (modifiable)
     private val _movies = MutableLiveData<List<Movie>>()
-
-    // LiveData public (lecture seule)
     val movies: LiveData<List<Movie>> = _movies
 
-    // État de chargement
     private val _isLoading = MutableLiveData<Boolean>()
     val isLoading: LiveData<Boolean> = _isLoading
 
-    // Messages d'erreur
     private val _errorMessage = MutableLiveData<String?>()
     val errorMessage: LiveData<String?> = _errorMessage
 
+    private val _hasMorePages = MutableLiveData<Boolean>()
+    val hasMorePages: LiveData<Boolean> = _hasMorePages
+
+    // État de la dernière recherche pour Load More
+    private var lastSearchType: SearchType = SearchType.POPULAR
+    private var lastQuery: String = ""
+    private var lastYear: Int = 0
+    private var lastGenreId: Int = 0
+    private var lastMinRating: Double = 0.0
+    private var currentPage: Int = 1
+    private var totalPages: Int = 1
+
+    enum class SearchType {
+        POPULAR, BY_TITLE, BY_YEAR, BY_GENRE, BY_RATING
+    }
+
     /**
-     * Rechercher des films par titre
+     * Rechercher par titre
      */
-    fun searchMovies(query: String) {
+    fun searchMovies(query: String, page: Int = 1) {
         if (query.isBlank()) {
             _errorMessage.value = "Please enter a search query"
             return
         }
+
+        lastSearchType = SearchType.BY_TITLE
+        lastQuery = query
+        currentPage = page
 
         _isLoading.value = true
         _errorMessage.value = null
@@ -44,9 +59,20 @@ class SearchViewModel : ViewModel() {
             try {
                 val response = RetrofitInstance.api.searchMovies(
                     apiKey = Constants.API_KEY,
-                    query = query
+                    query = query,
+                    page = page
                 )
-                _movies.value = response.results
+
+                if (page == 1) {
+                    _movies.value = response.results
+                } else {
+                    // Ajouter à la liste existante
+                    val currentMovies = _movies.value ?: emptyList()
+                    _movies.value = currentMovies + response.results
+                }
+
+                totalPages = response.totalPages ?: 1
+                _hasMorePages.value = currentPage < totalPages
                 _isLoading.value = false
 
             } catch (e: Exception) {
@@ -57,9 +83,13 @@ class SearchViewModel : ViewModel() {
     }
 
     /**
-     * Rechercher des films par année
+     * Rechercher par année
      */
-    fun searchMoviesByYear(year: Int) {
+    fun searchMoviesByYear(year: Int, page: Int = 1) {
+        lastSearchType = SearchType.BY_YEAR
+        lastYear = year
+        currentPage = page
+
         _isLoading.value = true
         _errorMessage.value = null
 
@@ -67,9 +97,19 @@ class SearchViewModel : ViewModel() {
             try {
                 val response = RetrofitInstance.api.searchMoviesByYear(
                     apiKey = Constants.API_KEY,
-                    year = year
+                    year = year,
+                    page = page
                 )
-                _movies.value = response.results
+
+                if (page == 1) {
+                    _movies.value = response.results
+                } else {
+                    val currentMovies = _movies.value ?: emptyList()
+                    _movies.value = currentMovies + response.results
+                }
+
+                totalPages = response.totalPages ?: 1
+                _hasMorePages.value = currentPage < totalPages
                 _isLoading.value = false
 
             } catch (e: Exception) {
@@ -80,18 +120,105 @@ class SearchViewModel : ViewModel() {
     }
 
     /**
-     * Obtenir les films populaires (pour tester)
+     * Rechercher par genre
      */
-    fun getPopularMovies() {
+    fun searchMoviesByGenre(genreId: Int, page: Int = 1) {
+        lastSearchType = SearchType.BY_GENRE
+        lastGenreId = genreId
+        currentPage = page
+
+        _isLoading.value = true
+        _errorMessage.value = null
+
+        viewModelScope.launch {
+            try {
+                val response = RetrofitInstance.api.searchMoviesByGenre(
+                    apiKey = Constants.API_KEY,
+                    genreId = genreId,
+                    page = page
+                )
+
+                if (page == 1) {
+                    _movies.value = response.results
+                } else {
+                    val currentMovies = _movies.value ?: emptyList()
+                    _movies.value = currentMovies + response.results
+                }
+
+                totalPages = response.totalPages ?: 1
+                _hasMorePages.value = currentPage < totalPages
+                _isLoading.value = false
+
+            } catch (e: Exception) {
+                _errorMessage.value = "Error: ${e.message}"
+                _isLoading.value = false
+            }
+        }
+    }
+
+    /**
+     * Rechercher par note minimale
+     */
+    fun searchMoviesByRating(minRating: Double, page: Int = 1) {
+        lastSearchType = SearchType.BY_RATING
+        lastMinRating = minRating
+        currentPage = page
+
+        _isLoading.value = true
+        _errorMessage.value = null
+
+        viewModelScope.launch {
+            try {
+                val response = RetrofitInstance.api.searchMoviesByRating(
+                    apiKey = Constants.API_KEY,
+                    minRating = minRating,
+                    page = page
+                )
+
+                if (page == 1) {
+                    _movies.value = response.results
+                } else {
+                    val currentMovies = _movies.value ?: emptyList()
+                    _movies.value = currentMovies + response.results
+                }
+
+                totalPages = response.totalPages ?: 1
+                _hasMorePages.value = currentPage < totalPages
+                _isLoading.value = false
+
+            } catch (e: Exception) {
+                _errorMessage.value = "Error: ${e.message}"
+                _isLoading.value = false
+            }
+        }
+    }
+
+    /**
+     * Films populaires
+     */
+    fun getPopularMovies(page: Int = 1) {
+        lastSearchType = SearchType.POPULAR
+        currentPage = page
+
         _isLoading.value = true
         _errorMessage.value = null
 
         viewModelScope.launch {
             try {
                 val response = RetrofitInstance.api.getPopularMovies(
-                    apiKey = Constants.API_KEY
+                    apiKey = Constants.API_KEY,
+                    page = page
                 )
-                _movies.value = response.results
+
+                if (page == 1) {
+                    _movies.value = response.results
+                } else {
+                    val currentMovies = _movies.value ?: emptyList()
+                    _movies.value = currentMovies + response.results
+                }
+
+                totalPages = response.totalPages ?: 1
+                _hasMorePages.value = currentPage < totalPages
                 _isLoading.value = false
 
             } catch (e: Exception) {
@@ -102,8 +229,20 @@ class SearchViewModel : ViewModel() {
     }
 
     /**
-     * Effacer les messages d'erreur
+     * Charger la page suivante (Load More)
      */
+    fun loadNextPage() {
+        val nextPage = currentPage + 1
+
+        when (lastSearchType) {
+            SearchType.POPULAR -> getPopularMovies(nextPage)
+            SearchType.BY_TITLE -> searchMovies(lastQuery, nextPage)
+            SearchType.BY_YEAR -> searchMoviesByYear(lastYear, nextPage)
+            SearchType.BY_GENRE -> searchMoviesByGenre(lastGenreId, nextPage)
+            SearchType.BY_RATING -> searchMoviesByRating(lastMinRating, nextPage)
+        }
+    }
+
     fun clearError() {
         _errorMessage.value = null
     }

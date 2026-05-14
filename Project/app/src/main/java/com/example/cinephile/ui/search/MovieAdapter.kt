@@ -3,8 +3,11 @@ package com.example.cinephile.ui.search
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.cinephile.R
@@ -12,52 +15,90 @@ import com.example.cinephile.data.api.models.Movie
 import com.example.cinephile.utils.Constants
 
 /**
- * Adapter pour afficher les films dans un RecyclerView en grille
+ * MovieAdapter avec support du footer Load More
  */
 class MovieAdapter(
-    private var movies: List<Movie>,
     private val onItemClick: (Movie) -> Unit,
-    private val onItemLongClick: (Movie) -> Unit
-) : RecyclerView.Adapter<MovieAdapter.MovieViewHolder>() {
+    private val onItemLongClick: (Movie) -> Unit,
+    private val onLoadMoreClick: () -> Unit
+) : ListAdapter<Movie, RecyclerView.ViewHolder>(MovieDiffCallback()) {
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MovieViewHolder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_movie_grid, parent, false)
-        return MovieViewHolder(view)
+    private var showLoadMore = false
+
+    companion object {
+        private const val VIEW_TYPE_MOVIE = 0
+        private const val VIEW_TYPE_LOAD_MORE = 1
     }
 
-    override fun onBindViewHolder(holder: MovieViewHolder, position: Int) {
-        val movie = movies[position]
-        holder.bind(movie)
+    override fun getItemViewType(position: Int): Int {
+        return if (showLoadMore && position == itemCount - 1) {
+            VIEW_TYPE_LOAD_MORE
+        } else {
+            VIEW_TYPE_MOVIE
+        }
     }
 
-    override fun getItemCount() = movies.size
+    override fun getItemCount(): Int {
+        val movieCount = super.getItemCount()
+        return if (showLoadMore) movieCount + 1 else movieCount
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        return when (viewType) {
+            VIEW_TYPE_LOAD_MORE -> {
+                val view = LayoutInflater.from(parent.context)
+                    .inflate(R.layout.item_load_more, parent, false)
+                LoadMoreViewHolder(view, onLoadMoreClick)
+            }
+            else -> {
+                val view = LayoutInflater.from(parent.context)
+                    .inflate(R.layout.item_movie_grid, parent, false)
+                MovieViewHolder(view, onItemClick, onItemLongClick)
+            }
+        }
+    }
+
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        when (holder) {
+            is MovieViewHolder -> {
+                val movie = getItem(position)
+                holder.bind(movie)
+            }
+            is LoadMoreViewHolder -> {
+                // Le bouton Load More, rien à bind
+            }
+        }
+    }
 
     /**
-     * Mettre à jour la liste de films
+     * Afficher/masquer le bouton Load More
      */
-    fun submitList(newMovies: List<Movie>) {
-        movies = newMovies
-        notifyDataSetChanged()
+    fun setShowLoadMore(show: Boolean) {
+        if (showLoadMore != show) {
+            showLoadMore = show
+            if (show) {
+                notifyItemInserted(itemCount)
+            } else {
+                notifyItemRemoved(itemCount)
+            }
+        }
     }
 
-    inner class MovieViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    // ViewHolder pour les films
+    class MovieViewHolder(
+        itemView: View,
+        private val onItemClick: (Movie) -> Unit,
+        private val onItemLongClick: (Movie) -> Unit
+    ) : RecyclerView.ViewHolder(itemView) {
+
         private val posterImageView: ImageView = itemView.findViewById(R.id.posterImageView)
         private val titleTextView: TextView = itemView.findViewById(R.id.titleTextView)
-        private val directorTextView: TextView = itemView.findViewById(R.id.directorTextView)
         private val releaseDateTextView: TextView = itemView.findViewById(R.id.releaseDateTextView)
 
         fun bind(movie: Movie) {
-            // Titre
             titleTextView.text = movie.title
+            releaseDateTextView.text = movie.releaseDate ?: "Unknown"
 
-            // Date de sortie
-            releaseDateTextView.text = movie.releaseDate ?: "Date inconnue"
-
-            // Réalisateur (pas disponible dans la recherche, on le cache pour l'instant)
-            directorTextView.visibility = View.GONE
-
-            // Poster avec Glide
             val posterUrl = if (movie.posterPath != null) {
                 Constants.IMAGE_BASE_URL + movie.posterPath
             } else {
@@ -66,20 +107,43 @@ class MovieAdapter(
 
             Glide.with(itemView.context)
                 .load(posterUrl)
-                .placeholder(R.mipmap.ic_launcher) // Image par défaut
-                .error(R.mipmap.ic_launcher) // Image en cas d'erreur
+                .placeholder(R.mipmap.ic_launcher)
+                .error(R.mipmap.ic_launcher)
                 .into(posterImageView)
 
-            // Clic normal → Détails
             itemView.setOnClickListener {
                 onItemClick(movie)
             }
 
-            // Long clic → Ajouter à watchlist
             itemView.setOnLongClickListener {
                 onItemLongClick(movie)
                 true
             }
+        }
+    }
+
+    // ViewHolder pour le bouton Load More
+    class LoadMoreViewHolder(
+        itemView: View,
+        onLoadMoreClick: () -> Unit
+    ) : RecyclerView.ViewHolder(itemView) {
+
+        init {
+            val loadMoreButton: Button = itemView.findViewById(R.id.loadMoreButton)
+            loadMoreButton.setOnClickListener {
+                onLoadMoreClick()
+            }
+        }
+    }
+
+    // DiffUtil pour optimiser les mises à jour
+    class MovieDiffCallback : DiffUtil.ItemCallback<Movie>() {
+        override fun areItemsTheSame(oldItem: Movie, newItem: Movie): Boolean {
+            return oldItem.id == newItem.id
+        }
+
+        override fun areContentsTheSame(oldItem: Movie, newItem: Movie): Boolean {
+            return oldItem == newItem
         }
     }
 }

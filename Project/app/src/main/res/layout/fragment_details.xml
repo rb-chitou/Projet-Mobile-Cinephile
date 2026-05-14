@@ -3,7 +3,15 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground">
+    android:background="@color/background"
+    android:fitsSystemWindows="true">
+
+    <!-- Zone de padding pour les boutons seulement -->
+    <View
+        android:id="@+id/topPaddingGuide"
+        android:layout_width="match_parent"
+        android:layout_height="32dp"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <!-- Bouton retour en haut à gauche -->
     <ImageButton
@@ -15,9 +23,9 @@
         android:src="@android:drawable/ic_menu_close_clear_cancel"
         android:contentDescription="Back"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        android:elevation="4dp"
-        app:tint="@android:color/white" />
+        app:layout_constraintTop_toBottomOf="@id/topPaddingGuide"
+        app:tint="@color/on_background"
+        android:elevation="4dp" />
 
     <!-- Bouton Favoris (étoile) en haut à droite -->
     <ImageButton
@@ -29,7 +37,7 @@
         android:src="@android:drawable/star_big_off"
         android:contentDescription="Add to favorites"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/topPaddingGuide"
         android:elevation="4dp"
         android:scaleType="centerInside" />
 
@@ -52,7 +60,7 @@
             <ImageView
                 android:id="@+id/posterImageView"
                 android:layout_width="match_parent"
-                android:layout_height="400dp"
+                android:layout_height="500dp"
                 android:scaleType="centerCrop"
                 android:contentDescription="Movie poster" />
 
@@ -64,7 +72,7 @@
                 android:layout_marginTop="16dp"
                 android:textSize="24sp"
                 android:textStyle="bold"
-                android:textColor="@android:color/white"
+                android:textColor="@color/on_background"
                 android:text="Movie Title" />
 
             <!-- Date de sortie -->
@@ -74,7 +82,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:textSize="14sp"
-                android:textColor="#CCCCCC"
+                android:textColor="@color/text_secondary"
                 android:text="Release Date: 2010-07-16" />
 
             <!-- Durée -->
@@ -84,7 +92,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:textSize="14sp"
-                android:textColor="#CCCCCC"
+                android:textColor="@color/text_secondary"
                 android:text="Runtime: 148 min" />
 
             <!-- Réalisateur -->
@@ -95,7 +103,7 @@
                 android:layout_marginTop="8dp"
                 android:textSize="14sp"
                 android:textStyle="italic"
-                android:textColor="#AAAAAA"
+                android:textColor="@color/text_secondary"
                 android:text="Directed by..." />
 
             <!-- Synopsis -->
@@ -106,7 +114,7 @@
                 android:text="Synopsis"
                 android:textSize="18sp"
                 android:textStyle="bold"
-                android:textColor="@android:color/white" />
+                android:textColor="@color/on_background" />
 
             <TextView
                 android:id="@+id/overviewTextView"
@@ -114,7 +122,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:textSize="16sp"
-                android:textColor="#DDDDDD"
+                android:textColor="@color/on_background"
                 android:text="Synopsis..." />
 
             <!-- Cast -->
@@ -125,7 +133,7 @@
                 android:text="Cast"
                 android:textSize="18sp"
                 android:textStyle="bold"
-                android:textColor="@android:color/white" />
+                android:textColor="@color/on_background" />
 
             <TextView
                 android:id="@+id/castTextView"
@@ -133,7 +141,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:textSize="14sp"
-                android:textColor="#CCCCCC"
+                android:textColor="@color/text_secondary"
                 android:text="Cast..." />
 
             <!-- Genres -->
@@ -143,7 +151,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:textSize="14sp"
-                android:textColor="#AAAAAA"
+                android:textColor="@color/text_secondary"
                 android:text="Genres" />
 
             <!-- TMDB Rating -->
@@ -153,7 +161,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:textSize="14sp"
-                android:textColor="#CCCCCC"
+                android:textColor="@color/text_secondary"
                 android:text="TMDB Rating: -/10" />
 
             <!-- Divider -->
@@ -162,7 +170,7 @@
                 android:layout_height="1dp"
                 android:layout_marginTop="16dp"
                 android:layout_marginBottom="16dp"
-                android:background="#444444" />
+                android:background="@color/text_secondary" />
 
             <!-- Rating Section -->
             <TextView
@@ -171,7 +179,7 @@
                 android:text="Your Rating"
                 android:textSize="18sp"
                 android:textStyle="bold"
-                android:textColor="@android:color/white" />
+                android:textColor="@color/on_background" />
 
             <RatingBar
                 android:id="@+id/ratingBar"
@@ -189,7 +197,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:textSize="14sp"
-                android:textColor="#CCCCCC"
+                android:textColor="@color/text_secondary"
                 android:text="Not rated yet" />
 
             <!-- Bouton Watchlist -->
