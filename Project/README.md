@@ -57,7 +57,7 @@ L'écran Recommandations propose une liste de films personnalisée basée sur le
 
 ### Diagramme
 
-<!-- Ajouter le diagramme d'architecture ici -->
+<img src="screenshots/graphes.png" width="300">
 
 ### Choix d'implémentation
 
@@ -81,20 +81,21 @@ Le **chargement des images** est géré par Glide.
 
 ## 3. Problèmes non résolus
 
-<!-- Lister les problèmes restants ici -->
+Dans le fragment search, le principal problème non résolu est le fait qu'en ouvrant le détail d'un film puis en le fermant, on n'atterrit pas forcément au même endroit dans la grille.
 
 ---
 
 ## 4. Historique Git
 
-![Commits 1](screenshots/commits1.png)
-![Commits 2](screenshots/commits2.png)
+![Commits 1](screenshots/commits3.png)
+![Commits 2](screenshots/commits4.png)
 
 ### Commits significatifs
 
 - **"Implement recommendation screen with custom algorithm based on favorites and ratings"** — implémentation d'un algorithme de recommandation personnalisé basé sur les films favoris et notés, utilisant les films similaires de l'API TMDB.
 
-<!--  ajoute ici un commentaire sur 1 ou 2 de tes commits significatifs -->
+- **"feat: add quiz"** - Ajout de la fonctionnalité pour créer un quiz basé sur une watchlist, avec une génération automatique des questions. Et enregistrement du quiz dans la Room DB
+
 
 ---
 
@@ -112,5 +113,17 @@ Ce projet m'a permis de mieux comprendre la programmation mobile Android, notamm
 
 Ma contribution estimée est de 50%.
 
-### Ecris ta contribution Ici
+### Clément Bontemps
 
+J'ai principalement travaillé sur les fonctionnalités de **Recherche**, **Détails des films**, **Quiz** et la **navigation** de l'application. Mes contributions incluent les classes `SearchFragment`, `SearchViewModel`, `MovieAdapter`, `DetailsFragment`, `DetailsViewModel` pour la recherche et l'affichage des détails. Pour le Quiz, j'ai créé `QuizEntity`, `QuizDao`, `QuizGenerator`, `QuizFragment`, `QuizViewModel`, `QuizAdapter`, `QuizPlayFragment`, `QuizPlayViewModel`, ainsi que tous les layouts associés. J'ai également configuré la navigation complète dans `nav_graph.xml` entre tous les fragments de l'application.
+
+La fonctionnalité dont je suis le plus fier est le **système de génération automatique de questions**. Il extrait les métadonnées des films (année, réalisateur, acteurs) et génère trois types de questions. Le système crée des mauvaises réponses plausibles à partir d'autres films de la watchlist.
+
+La partie la plus difficile a été l'intégration entre l'API TMDB et Room Database, notamment pour charger les détails complets des films (director, cast) depuis l'API lors de l'ajout à une watchlist, puis les stocker localement pour alimenter le générateur de quiz.
+
+Ce projet m'a fait découvrir les spécificités du développement mobile, notamment la gestion de la persistance des données avec Room et l'importance de la programmation asynchrone avec les coroutines Kotlin. L'approche est différente du développement web que je connaissais.
+
+Ma contribution estimée est de 50%.
+
+## 5. Vidéo des features
+La vidéo de présentation de l'application est TutoFonctionnalites.mp4
