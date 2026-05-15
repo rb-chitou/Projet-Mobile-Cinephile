@@ -11,6 +11,7 @@ import com.example.cinephile.data.database.AppDatabase
 import com.example.cinephile.data.database.entities.MovieEntity
 import com.example.cinephile.data.database.entities.WatchlistMovieCrossRef
 import com.example.cinephile.utils.Constants
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
@@ -62,42 +63,55 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
     fun loadAllWatchlists(movie: Movie) {
         pendingMovie = movie
         viewModelScope.launch {
-            watchlistDao.getAllWatchlists().collect { watchlists ->
-                _allWatchlists.value = Pair(watchlists, pendingMovie)
-            }
+            val watchlists = watchlistDao.getAllWatchlists().first()
+            _allWatchlists.value = Pair(watchlists, pendingMovie)
         }
     }
 
     /**
-     * Ajouter un film à une watchlist spécifique (depuis le dialog)
+     * ⭐ CORRIGÉ : Ajouter un film avec DÉTAILS COMPLETS (director + cast)
      */
     fun addMovieToWatchlist(movie: Movie, watchlistId: Int) {
         viewModelScope.launch {
             try {
-                // Créer l'entité movie si elle n'existe pas
+                // 1. Charger les DÉTAILS complets depuis l'API
+                val details = RetrofitInstance.api.getMovieDetails(
+                    movieId = movie.id,
+                    apiKey = Constants.API_KEY
+                )
+
+                // 2. Créer MovieEntity avec TOUTES les infos
                 var movieEntity = movieDao.getMovieById(movie.id)
                 if (movieEntity == null) {
+                    // Extraire director et cast depuis les crédits
+                    val director = details.credits?.crew?.find { it.job == "Director" }?.name
+                    val cast = details.credits?.cast?.take(5)?.joinToString(", ") { it.name }
+
                     movieEntity = MovieEntity(
                         id = movie.id,
                         title = movie.title,
                         posterPath = movie.posterPath,
                         releaseDate = movie.releaseDate,
                         overview = movie.overview,
-                        voteAverage = movie.voteAverage ?: 0.0
+                        voteAverage = movie.voteAverage ?: 0.0,
+                        runtime = details.runtime,
+                        director = director,  // ⭐ AJOUTÉ
+                        cast = cast,          // ⭐ AJOUTÉ
+                        genres = details.genres?.joinToString(", ") { it.name }
                     )
                     movieDao.insert(movieEntity)
                 }
 
-                // Obtenir le nom de la watchlist
+                // 3. Obtenir le nom de la watchlist
                 val watchlist = watchlistDao.getWatchlistById(watchlistId)
 
-                // Vérifier si déjà dans la watchlist
+                // 4. Vérifier si déjà dans la watchlist
                 val alreadyInWatchlist = watchlistDao.isMovieInWatchlist(watchlistId, movie.id)
 
                 if (alreadyInWatchlist) {
                     _watchlistMessage.value = "${movie.title} is already in ${watchlist?.name}"
                 } else {
-                    // Ajouter à la watchlist
+                    // 5. Ajouter à la watchlist
                     val crossRef = WatchlistMovieCrossRef(
                         watchlistId = watchlistId,
                         movieId = movie.id
