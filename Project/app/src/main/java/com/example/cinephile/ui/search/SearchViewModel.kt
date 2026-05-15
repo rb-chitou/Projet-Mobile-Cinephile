@@ -129,6 +129,10 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
         _watchlistMessage.value = null
     }
 
+    fun clearWatchlists() {
+        _allWatchlists.value = Pair(emptyList(), null)
+    }
+
     /**
      * Rechercher par titre
      */

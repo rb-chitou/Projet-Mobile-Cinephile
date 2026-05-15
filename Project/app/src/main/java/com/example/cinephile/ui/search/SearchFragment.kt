@@ -303,8 +303,10 @@ class SearchFragment : Fragment() {
                     viewModel.addMovieToWatchlist(movie, selectedWatchlist.id)
                 }
                 dialog.show(parentFragmentManager, "AddToWatchlistDialog")
-            } else if (watchlists.isEmpty()) {
+                viewModel.clearWatchlists() // ← ajouter cette ligne
+            } else if (watchlists.isEmpty() && movie != null) { // ← vérifier aussi que movie != null
                 Toast.makeText(requireContext(), "No watchlists found. Create one first!", Toast.LENGTH_SHORT).show()
+                viewModel.clearWatchlists() // ← et ici aussi
             }
         }
 
