@@ -1,18 +1,25 @@
 package com.example.cinephile.ui.search
 
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.cinephile.data.api.RetrofitInstance
 import com.example.cinephile.data.api.models.Movie
+import com.example.cinephile.data.database.AppDatabase
+import com.example.cinephile.data.database.entities.MovieEntity
+import com.example.cinephile.data.database.entities.WatchlistMovieCrossRef
 import com.example.cinephile.utils.Constants
 import kotlinx.coroutines.launch
 
 /**
  * SearchViewModel avec pagination (Load More)
  */
-class SearchViewModel : ViewModel() {
+class SearchViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val watchlistDao = AppDatabase.getDatabase(application).watchlistDao()
+    private val movieDao = AppDatabase.getDatabase(application).movieDao()
 
     private val _movies = MutableLiveData<List<Movie>>()
     val movies: LiveData<List<Movie>> = _movies
@@ -26,6 +33,16 @@ class SearchViewModel : ViewModel() {
     private val _hasMorePages = MutableLiveData<Boolean>()
     val hasMorePages: LiveData<Boolean> = _hasMorePages
 
+    private val _watchlistMessage = MutableLiveData<String?>()
+    val watchlistMessage: LiveData<String?> = _watchlistMessage
+
+    // Nouvelle LiveData pour les watchlists + film
+    private val _allWatchlists = MutableLiveData<Pair<List<com.example.cinephile.data.database.entities.WatchlistEntity>, Movie?>>()
+    val allWatchlists: LiveData<Pair<List<com.example.cinephile.data.database.entities.WatchlistEntity>, Movie?>> = _allWatchlists
+
+    // Film temporaire pour le dialog
+    private var pendingMovie: Movie? = null
+
     // État de la dernière recherche pour Load More
     private var lastSearchType: SearchType = SearchType.POPULAR
     private var lastQuery: String = ""
@@ -37,6 +54,65 @@ class SearchViewModel : ViewModel() {
 
     enum class SearchType {
         POPULAR, BY_TITLE, BY_YEAR, BY_GENRE, BY_RATING
+    }
+
+    /**
+     * Charger toutes les watchlists pour afficher le dialog
+     */
+    fun loadAllWatchlists(movie: Movie) {
+        pendingMovie = movie
+        viewModelScope.launch {
+            watchlistDao.getAllWatchlists().collect { watchlists ->
+                _allWatchlists.value = Pair(watchlists, pendingMovie)
+            }
+        }
+    }
+
+    /**
+     * Ajouter un film à une watchlist spécifique (depuis le dialog)
+     */
+    fun addMovieToWatchlist(movie: Movie, watchlistId: Int) {
+        viewModelScope.launch {
+            try {
+                // Créer l'entité movie si elle n'existe pas
+                var movieEntity = movieDao.getMovieById(movie.id)
+                if (movieEntity == null) {
+                    movieEntity = MovieEntity(
+                        id = movie.id,
+                        title = movie.title,
+                        posterPath = movie.posterPath,
+                        releaseDate = movie.releaseDate,
+                        overview = movie.overview,
+                        voteAverage = movie.voteAverage ?: 0.0
+                    )
+                    movieDao.insert(movieEntity)
+                }
+
+                // Obtenir le nom de la watchlist
+                val watchlist = watchlistDao.getWatchlistById(watchlistId)
+
+                // Vérifier si déjà dans la watchlist
+                val alreadyInWatchlist = watchlistDao.isMovieInWatchlist(watchlistId, movie.id)
+
+                if (alreadyInWatchlist) {
+                    _watchlistMessage.value = "${movie.title} is already in ${watchlist?.name}"
+                } else {
+                    // Ajouter à la watchlist
+                    val crossRef = WatchlistMovieCrossRef(
+                        watchlistId = watchlistId,
+                        movieId = movie.id
+                    )
+                    watchlistDao.addMovieToWatchlist(crossRef)
+                    _watchlistMessage.value = "Added ${movie.title} to ${watchlist?.name}"
+                }
+            } catch (e: Exception) {
+                _watchlistMessage.value = "Error adding to watchlist: ${e.message}"
+            }
+        }
+    }
+
+    fun clearWatchlistMessage() {
+        _watchlistMessage.value = null
     }
 
     /**

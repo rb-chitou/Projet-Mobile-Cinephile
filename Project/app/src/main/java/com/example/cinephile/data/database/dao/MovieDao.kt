@@ -13,13 +13,10 @@ interface MovieDao {
     @Query("SELECT * FROM movies ORDER BY addedAt DESC")
     fun getAllMovies(): Flow<List<MovieEntity>>
 
-    @Query("SELECT * FROM movies WHERE watchlistId = :watchlistId ORDER BY addedAt DESC")
-    fun getMoviesInWatchlist(watchlistId: Int): Flow<List<MovieEntity>>
-
     @Query("SELECT * FROM movies WHERE isFavorite = 1 ORDER BY addedAt DESC")
     fun getFavoriteMovies(): Flow<List<MovieEntity>>
 
-    @Query("SELECT * FROM movies WHERE rating > 0 ORDER BY rating DESC")
+    @Query("SELECT * FROM movies WHERE userRating > 0 ORDER BY userRating DESC")
     fun getRatedMovies(): Flow<List<MovieEntity>>
 
     @Query("SELECT * FROM movies WHERE id = :movieId")
@@ -34,12 +31,9 @@ interface MovieDao {
     @Delete
     suspend fun delete(movie: MovieEntity)
 
-    @Query("DELETE FROM movies WHERE watchlistId = :watchlistId")
-    suspend fun deleteMoviesInWatchlist(watchlistId: Int)
-
     @Query("UPDATE movies SET isFavorite = :isFavorite WHERE id = :movieId")
-    suspend fun updateFavoriteStatus(movieId: Int, isFavorite: Boolean)
+    suspend fun updateFavorite(movieId: Int, isFavorite: Boolean)
 
-    @Query("UPDATE movies SET rating = :rating WHERE id = :movieId")
+    @Query("UPDATE movies SET userRating = :rating WHERE id = :movieId")
     suspend fun updateRating(movieId: Int, rating: Float)
 }

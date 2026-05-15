@@ -104,7 +104,7 @@ class SearchFragment : Fragment() {
     private fun setupRecyclerView() {
         adapter = MovieAdapter(
             onItemClick = { movie -> navigateToDetails(movie) },
-            onItemLongClick = { movie -> addToWatchlist(movie) },
+            onItemLongClick = { movie -> showAddToWatchlistDialog(movie) },
             onLoadMoreClick = { viewModel.loadNextPage() }
         )
 
@@ -133,6 +133,13 @@ class SearchFragment : Fragment() {
                 }
             }
         })
+    }
+
+    /**
+     * Afficher le dialog pour sélectionner une watchlist
+     */
+    private fun showAddToWatchlistDialog(movie: Movie) {
+        viewModel.loadAllWatchlists(movie)
     }
 
     private fun setupFilters() {
@@ -288,6 +295,26 @@ class SearchFragment : Fragment() {
                 viewModel.clearError()
             }
         }
+
+        // Observer watchlists pour afficher le dialog
+        viewModel.allWatchlists.observe(viewLifecycleOwner) { (watchlists, movie) ->
+            if (watchlists.isNotEmpty() && movie != null) {
+                val dialog = com.example.cinephile.ui.dialogs.AddToWatchlistDialog(watchlists) { selectedWatchlist ->
+                    viewModel.addMovieToWatchlist(movie, selectedWatchlist.id)
+                }
+                dialog.show(parentFragmentManager, "AddToWatchlistDialog")
+            } else if (watchlists.isEmpty()) {
+                Toast.makeText(requireContext(), "No watchlists found. Create one first!", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        // Observer watchlist message
+        viewModel.watchlistMessage.observe(viewLifecycleOwner) { message ->
+            message?.let {
+                Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+                viewModel.clearWatchlistMessage()
+            }
+        }
     }
 
     /**
@@ -320,9 +347,5 @@ class SearchFragment : Fragment() {
         } catch (e: Exception) {
             Toast.makeText(requireContext(), "Navigation error", Toast.LENGTH_SHORT).show()
         }
-    }
-
-    private fun addToWatchlist(movie: Movie) {
-        Toast.makeText(requireContext(), "Long press: ${movie.title}\n(Will add to watchlist)", Toast.LENGTH_SHORT).show()
     }
 }

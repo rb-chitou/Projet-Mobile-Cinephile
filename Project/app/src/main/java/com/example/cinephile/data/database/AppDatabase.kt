@@ -11,17 +11,19 @@ import com.example.cinephile.data.database.dao.WatchlistDao
 import com.example.cinephile.data.database.entities.MovieEntity
 import com.example.cinephile.data.database.entities.QuizEntity
 import com.example.cinephile.data.database.entities.WatchlistEntity
+import com.example.cinephile.data.database.entities.WatchlistMovieCrossRef
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 @Database(
     entities = [
-        WatchlistEntity::class,
         MovieEntity::class,
+        WatchlistEntity::class,
+        WatchlistMovieCrossRef::class,
         QuizEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -41,24 +43,11 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "cinephile_database"
                 )
-                    .addCallback(DatabaseCallback())  // ← Callback pour pré-remplir
                     .fallbackToDestructiveMigration()
                     .build()
                 INSTANCE = instance
                 instance
             }
-        }
-    }
-
-    /**
-     * Callback appelé au premier lancement
-     * Pré-remplit la BDD avec une liste de films populaires
-     */
-    private class DatabaseCallback : RoomDatabase.Callback() {
-
-        override fun onCreate(db: SupportSQLiteDatabase) {
-            super.onCreate(db)
-
         }
     }
 }

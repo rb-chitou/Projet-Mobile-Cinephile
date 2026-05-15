@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.cinephile.R
 import com.example.cinephile.data.database.entities.MovieEntity
+import com.example.cinephile.utils.Constants
 
 class WatchlistDetailsAdapter(
     private var movies: List<MovieEntity>,
@@ -19,27 +20,37 @@ class WatchlistDetailsAdapter(
     inner class MovieViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val posterIv: ImageView = itemView.findViewById(R.id.movie_poster_iv)
         val titleTv: TextView = itemView.findViewById(R.id.movie_title_tv)
-        val dateTv: TextView = itemView.findViewById(R.id.movie_date_tv)
-        val deleteBtn: ImageButton = itemView.findViewById(R.id.movie_delete_btn)
+        val yearTv: TextView = itemView.findViewById(R.id.movie_year_tv)
+        val deleteBtn: ImageButton = itemView.findViewById(R.id.delete_btn)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MovieViewHolder {
         val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.movie_item, parent, false)
+            .inflate(R.layout.item_watchlist_movie, parent, false)
         return MovieViewHolder(view)
     }
 
     override fun onBindViewHolder(holder: MovieViewHolder, position: Int) {
         val movie = movies[position]
+
         holder.titleTv.text = movie.title
-        holder.dateTv.text = movie.releaseDate ?: ""
+        holder.yearTv.text = movie.releaseDate?.take(4) ?: "Unknown"
+
+        val posterUrl = if (movie.posterPath != null) {
+            Constants.IMAGE_BASE_URL + movie.posterPath
+        } else {
+            null
+        }
 
         Glide.with(holder.itemView.context)
-            .load("https://image.tmdb.org/t/p/w185${movie.posterPath}")
-            .placeholder(android.R.drawable.ic_menu_gallery)
+            .load(posterUrl)
+            .placeholder(R.mipmap.ic_launcher)
+            .error(R.mipmap.ic_launcher)
             .into(holder.posterIv)
 
-        holder.deleteBtn.setOnClickListener { onDelete(movie) }
+        holder.deleteBtn.setOnClickListener {
+            onDelete(movie)
+        }
     }
 
     override fun getItemCount() = movies.size

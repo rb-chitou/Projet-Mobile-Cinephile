@@ -11,6 +11,9 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.cinephile.R
 
+/**
+ * WatchlistDetailsFragment - Version ULTRA SIMPLE avec LiveData
+ */
 class WatchlistDetailsFragment : Fragment() {
 
     private val viewModel: WatchlistDetailsViewModel by viewModels()
@@ -34,15 +37,16 @@ class WatchlistDetailsFragment : Fragment() {
 
         adapter = WatchlistDetailsAdapter(
             movies = emptyList(),
-            onDelete = { movie -> viewModel.removeMovie(movie) }
+            onDelete = { movie -> viewModel.removeMovie(watchlistId, movie.id) }
         )
 
         val recyclerView = view.findViewById<RecyclerView>(R.id.movies_rv)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
         recyclerView.adapter = adapter
 
-        viewModel.getMoviesInWatchlist(watchlistId).observe(viewLifecycleOwner) { list ->
-            adapter.updateList(list)
+        // Observer le LiveData - SUPER SIMPLE !
+        viewModel.getMoviesInWatchlist(watchlistId).observe(viewLifecycleOwner) { movies ->
+            adapter.updateList(movies)
         }
     }
 }
