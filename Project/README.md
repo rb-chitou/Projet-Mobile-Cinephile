@@ -7,9 +7,9 @@
 L'écran de recherche et l'écran d'acceuil de l'application, il permet à l'utilisateur de parcours la base de données des films en recherchant par nom, ou bien avec un systèmes de tri (par titre, par année, par popularité ou par note) et de filtre (par note minimum, par année ou par genre). En cliquant sur un film on accède à sa page "Détails" et lors d'un appuie prolongé un pop-up s'affiche pour ajouter le films à une watchlist
 
 <p align="center">
-  <img src="screenshots/search.png" height="400" style="margin-right:10px;">
-  <img src="screenshots/search_filters.png" height="400" style="margin-right:10px;">
-  <img src="screenshots/search_appui_prolonge.png" height="400">
+  <img src="screenshots/search.png" height="600" style="margin-right:10px;">
+  <img src="screenshots/search_filters.png" height="600" style="margin-right:10px;">
+  <img src="screenshots/search_appui_prolonge.png" height="600">
 </p>
 
 
@@ -39,9 +39,9 @@ Cet écran affiche tous les films d'une watchlist. Chaque film est présenté av
 Cet écran permet de créer et jouer à des quiz en fonction d'une watchlist. Le bouton en bas à droite sert à ouvrir le pop-up de création de quiz. Il peut ensuite cliquer sur n'importe lequel de ses quiz pour pouvoir y jouer. Les questions sont générées automatiquement, chaque quiz fait 10 questions.
 
 <p align="center">
-  <img src="screenshots/quiz.png" height="400" style="margin-right:10px;">
-  <img src="screenshots/quiz_creation.png" height="400" style="margin-right:10px;">
-  <img src="screenshots/quiz_exemple.png" height="400">
+  <img src="screenshots/quiz.png" height="600" style="margin-right:10px;">
+  <img src="screenshots/quiz_creation.png" height="600" style="margin-right:10px;">
+  <img src="screenshots/quiz_exemple.png" height="600">
 </p>
 
 ### Recommandations
@@ -87,8 +87,12 @@ Dans le fragment search, le principal problème non résolu est le fait qu'en ou
 
 ## 4. Historique Git
 
-![Commits 1](screenshots/commits3.png)
-![Commits 2](screenshots/commits4.png)
+
+<p align="center">
+  <img src="screenshots/commits3.png" height="600" style="margin-right:10px;">
+  <img src="screenshots/commits4.png" height="600">
+</p>
+
 
 ### Commits significatifs
 
