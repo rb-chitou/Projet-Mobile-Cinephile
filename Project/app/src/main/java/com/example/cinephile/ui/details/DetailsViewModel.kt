@@ -10,240 +10,113 @@ import com.example.cinephile.data.api.RetrofitInstance
 import com.example.cinephile.data.api.models.MovieDetails
 import com.example.cinephile.data.database.AppDatabase
 import com.example.cinephile.data.database.entities.MovieEntity
+import com.example.cinephile.data.database.entities.WatchlistEntity
+import com.example.cinephile.data.database.entities.WatchlistMovieCrossRef
 import com.example.cinephile.utils.Constants
 import kotlinx.coroutines.launch
 
-/**
- * DetailsViewModel - Gère les détails d'un film et les actions (favoris, watchlist, rating)
- */
 class DetailsViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val database = AppDatabase.getDatabase(application)
-    private val movieDao = database.movieDao()
-    private val watchlistDao = database.watchlistDao()
+    private val movieDao = AppDatabase.getDatabase(application).movieDao()
+    private val watchlistDao = AppDatabase.getDatabase(application).watchlistDao()
 
-    val watchlists = watchlistDao.getAllWatchlists().asLiveData()
+    private val _movieDetails = MutableLiveData<MovieDetails?>()
+    val movieDetails: LiveData<MovieDetails?> = _movieDetails
 
-    // Détails du film depuis l'API
-    private val _movieDetails = MutableLiveData<MovieDetails>()
-    val movieDetails: LiveData<MovieDetails> = _movieDetails
-
-    // Film depuis la base de données locale
-    private val _localMovie = MutableLiveData<MovieEntity?>()
-    val localMovie: LiveData<MovieEntity?> = _localMovie
-
-    // État de chargement
-    private val _isLoading = MutableLiveData<Boolean>()
-    val isLoading: LiveData<Boolean> = _isLoading
-
-    // Messages d'erreur
     private val _errorMessage = MutableLiveData<String?>()
     val errorMessage: LiveData<String?> = _errorMessage
 
-    // Messages de succès
-    private val _successMessage = MutableLiveData<String?>()
-    val successMessage: LiveData<String?> = _successMessage
+    private val _isFavorite = MutableLiveData<Boolean>()
+    val isFavorite: LiveData<Boolean> = _isFavorite
 
-    /**
-     * Charger les détails d'un film depuis l'API
-     */
+    private val _userRating = MutableLiveData<Float>()
+    val userRating: LiveData<Float> = _userRating
+
+    private val _allWatchlists = MutableLiveData<List<WatchlistEntity>>()
+    val allWatchlists: LiveData<List<WatchlistEntity>> = _allWatchlists
+
     fun loadMovieDetails(movieId: Int) {
-        _isLoading.value = true
-        _errorMessage.value = null
-
         viewModelScope.launch {
             try {
-                // 1. Charger depuis l'API
                 val details = RetrofitInstance.api.getMovieDetails(
                     movieId = movieId,
                     apiKey = Constants.API_KEY
                 )
                 _movieDetails.value = details
-
-                // 2. Vérifier si le film existe dans la BDD locale
-                val localMovie = movieDao.getMovieById(movieId)
-                _localMovie.value = localMovie
-
-                _isLoading.value = false
-
+                loadLocalMovieData(movieId)
             } catch (e: Exception) {
                 _errorMessage.value = "Error loading movie: ${e.message}"
-                _isLoading.value = false
             }
         }
     }
 
-    /**
-     * Mettre à jour la note du film (0.5 - 5.0)
-     */
-    fun updateRating(movieId: Int, rating: Float) {
-        viewModelScope.launch {
-            try {
-                // Vérifier si le film existe déjà
-                var movie = movieDao.getMovieById(movieId)
-
-                if (movie == null) {
-                    // Film pas encore en BDD → Le créer depuis les détails API
-                    val details = _movieDetails.value
-                    if (details != null) {
-                        movie = convertDetailsToEntity(details, rating)
-                        movieDao.insert(movie)
-                    }
-                } else {
-                    // Film existe → Juste mettre à jour la note
-                    movieDao.updateRating(movieId, rating)
-                }
-
-                // Recharger le film local
-                _localMovie.value = movieDao.getMovieById(movieId)
-                _successMessage.value = "Rating saved: $rating stars"
-
-            } catch (e: Exception) {
-                _errorMessage.value = "Error saving rating: ${e.message}"
-            }
-        }
+    private suspend fun loadLocalMovieData(movieId: Int) {
+        val movie = movieDao.getMovieById(movieId)
+        _isFavorite.value = movie?.isFavorite ?: false
+        _userRating.value = movie?.userRating ?: 0f
     }
 
-    /**
-     * Basculer l'état favori du film
-     */
     fun toggleFavorite(movieId: Int) {
         viewModelScope.launch {
-            try {
-                var movie = movieDao.getMovieById(movieId)
-
-                if (movie == null) {
-                    // Film pas en BDD → Le créer comme favori
-                    val details = _movieDetails.value
-                    if (details != null) {
-                        movie = convertDetailsToEntity(details, isFavorite = true)
-                        movieDao.insert(movie)
-                        _successMessage.value = "Added to favorites"
-                    }
-                } else {
-                    // Inverser l'état favori
-                    val newStatus = !movie.isFavorite
-                    movieDao.updateFavoriteStatus(movieId, newStatus)
-
-                    _successMessage.value = if (newStatus) {
-                        "Added to favorites"
-                    } else {
-                        "Removed from favorites"
-                    }
-                }
-
-                // Recharger
-                _localMovie.value = movieDao.getMovieById(movieId)
-
-            } catch (e: Exception) {
-                _errorMessage.value = "Error updating favorites: ${e.message}"
+            var movie = movieDao.getMovieById(movieId)
+            if (movie == null) {
+                movie = convertDetailsToEntity(movieId)
+                movieDao.insert(movie)
             }
+            val newFavoriteStatus = !movie.isFavorite
+            movieDao.updateFavorite(movieId, newFavoriteStatus)
+            _isFavorite.value = newFavoriteStatus
         }
     }
 
-    /**
-     * Ajouter/Retirer le film de la watchlist actuelle
-     */
-    fun toggleWatchlist(movieId: Int) {
+    fun updateRating(movieId: Int, rating: Float) {
         viewModelScope.launch {
-            try {
-                // Récupérer la watchlist actuelle
-                val currentWatchlist = watchlistDao.getCurrentWatchlist()
-
-                if (currentWatchlist == null) {
-                    _errorMessage.value = "No active watchlist. Create one first!"
-                    return@launch
-                }
-
-                var movie = movieDao.getMovieById(movieId)
-
-                if (movie == null) {
-                    // Film pas en BDD → Le créer dans la watchlist
-                    val details = _movieDetails.value
-                    if (details != null) {
-                        movie = convertDetailsToEntity(details, watchlistId = currentWatchlist.id)
-                        movieDao.insert(movie)
-                        _successMessage.value = "Added to watchlist: ${currentWatchlist.name}"
-                    }
-                } else {
-                    if (movie.watchlistId == currentWatchlist.id) {
-                        // Déjà dans cette watchlist → Retirer
-                        movieDao.update(movie.copy(watchlistId = null))
-                        _successMessage.value = "Removed from watchlist"
-                    } else {
-                        // Pas dans cette watchlist → Ajouter
-                        movieDao.update(movie.copy(watchlistId = currentWatchlist.id))
-                        _successMessage.value = "Added to watchlist: ${currentWatchlist.name}"
-                    }
-                }
-
-                // Recharger
-                _localMovie.value = movieDao.getMovieById(movieId)
-
-            } catch (e: Exception) {
-                _errorMessage.value = "Error updating watchlist: ${e.message}"
+            var movie = movieDao.getMovieById(movieId)
+            if (movie == null) {
+                movie = convertDetailsToEntity(movieId)
+                movieDao.insert(movie)
             }
+            movieDao.updateRating(movieId, rating)
+            _userRating.value = rating
         }
     }
 
-    /**
-     * Ajouter le film dans une watchlist spécifique
-     */
-    fun addToWatchlist(movieId: Int, watchlistId: Int, watchlistName: String) {
+    fun loadAllWatchlists() {
         viewModelScope.launch {
-            try {
-                var movie = movieDao.getMovieById(movieId)
-                val details = _movieDetails.value ?: return@launch
-
-                if (movie == null) {
-                    movie = convertDetailsToEntity(details, watchlistId = watchlistId)
-                    movieDao.insert(movie)
-                } else {
-                    movieDao.update(movie.copy(watchlistId = watchlistId))
-                }
-
-                _localMovie.value = movieDao.getMovieById(movieId)
-                _successMessage.value = "Added to \"$watchlistName\""
-            } catch (e: Exception) {
-                _errorMessage.value = "Error adding to watchlist: ${e.message}"
+            watchlistDao.getAllWatchlists().collect { watchlists ->
+                _allWatchlists.value = watchlists
             }
         }
     }
 
-    /**
-     * Convertir MovieDetails (API) en MovieEntity (Database)
-     */
-    private fun convertDetailsToEntity(
-        details: MovieDetails,
-        rating: Float = 0f,
-        isFavorite: Boolean = false,
-        watchlistId: Int? = null
-    ): MovieEntity {
-        // Extraire le réalisateur des crédits
-        val director = details.credits?.crew?.firstOrNull { it.job == "Director" }?.name
+    fun addToWatchlist(movieId: Int, watchlistId: Int) {
+        viewModelScope.launch {
+            var movie = movieDao.getMovieById(movieId)
+            if (movie == null) {
+                movie = convertDetailsToEntity(movieId)
+                movieDao.insert(movie)
+            }
+            val crossRef = WatchlistMovieCrossRef(
+                watchlistId = watchlistId,
+                movieId = movieId
+            )
+            watchlistDao.addMovieToWatchlist(crossRef)
+        }
+    }
 
-        // Extraire les 3 premiers acteurs
-        val cast = details.credits?.cast?.take(3)?.joinToString(", ") { it.name }
-
+    private fun convertDetailsToEntity(movieId: Int): MovieEntity {
+        val details = _movieDetails.value
         return MovieEntity(
-            id = details.id,
-            title = details.title,
-            posterPath = details.posterPath,
-            releaseDate = details.releaseDate,
-            overview = details.overview,
-            director = director,
-            cast = cast,
-            rating = rating,
-            isFavorite = isFavorite,
-            watchlistId = watchlistId
+            id = movieId,
+            title = details?.title ?: "Unknown",
+            posterPath = details?.posterPath,
+            releaseDate = details?.releaseDate,
+            overview = details?.overview,
+            voteAverage = details?.voteAverage ?: 0.0,
+            runtime = details?.runtime,
+            director = details?.credits?.crew?.firstOrNull { it.job == "Director" }?.name,
+            cast = details?.credits?.cast?.take(3)?.joinToString(", ") { it.name },
+            genres = details?.genres?.joinToString(", ") { it.name }
         )
-    }
-
-    /**
-     * Effacer les messages
-     */
-    fun clearMessages() {
-        _errorMessage.value = null
-        _successMessage.value = null
     }
 }

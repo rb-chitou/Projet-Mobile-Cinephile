@@ -4,26 +4,25 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.*
-import androidx.appcompat.app.AlertDialog
+import android.widget.Button
+import android.widget.ImageButton
+import android.widget.ImageView
+import android.widget.RatingBar
+import android.widget.TextView
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.example.cinephile.R
+import com.example.cinephile.ui.dialogs.AddToWatchlistDialog
 import com.example.cinephile.utils.Constants
 
-/**
- * DetailsFragment - Affiche les détails complets d'un film
- * avec étoile favoris en haut à droite
- */
 class DetailsFragment : Fragment() {
 
     private val viewModel: DetailsViewModel by viewModels()
+    private var movieId: Int = -1
 
-    // Views
-    private lateinit var backButton: ImageButton
-    private lateinit var favoriteButton: ImageButton
     private lateinit var posterImageView: ImageView
     private lateinit var titleTextView: TextView
     private lateinit var releaseDateTextView: TextView
@@ -36,9 +35,8 @@ class DetailsFragment : Fragment() {
     private lateinit var ratingBar: RatingBar
     private lateinit var ratingTextView: TextView
     private lateinit var watchlistButton: Button
-
-    private var movieId: Int = -1
-    private var isFavorite: Boolean = false
+    private lateinit var favoriteButton: ImageButton
+    private lateinit var backButton: ImageButton
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -51,27 +49,17 @@ class DetailsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Récupérer l'ID du film
-        movieId = arguments?.getInt("movieId", -1) ?: -1
+        movieId = arguments?.getInt("movieId") ?: -1
 
-        if (movieId == -1) {
-            Toast.makeText(requireContext(), "Error: No movie ID", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        // Initialiser les views
         setupViews(view)
-
-        // Observer le ViewModel
         observeViewModel()
 
-        // Charger les détails
-        viewModel.loadMovieDetails(movieId)
+        if (movieId != -1) {
+            viewModel.loadMovieDetails(movieId)
+        }
     }
 
     private fun setupViews(view: View) {
-        backButton = view.findViewById(R.id.backButton)
-        favoriteButton = view.findViewById(R.id.favoriteButton)
         posterImageView = view.findViewById(R.id.posterImageView)
         titleTextView = view.findViewById(R.id.titleTextView)
         releaseDateTextView = view.findViewById(R.id.releaseDateTextView)
@@ -84,147 +72,93 @@ class DetailsFragment : Fragment() {
         ratingBar = view.findViewById(R.id.ratingBar)
         ratingTextView = view.findViewById(R.id.ratingTextView)
         watchlistButton = view.findViewById(R.id.watchlistButton)
+        favoriteButton = view.findViewById(R.id.favoriteButton)
+        backButton = view.findViewById(R.id.backButton)
 
-        // Bouton retour
         backButton.setOnClickListener {
             findNavController().navigateUp()
         }
 
-        // Bouton Favoris (étoile)
         favoriteButton.setOnClickListener {
             viewModel.toggleFavorite(movieId)
         }
 
-        // RatingBar
         ratingBar.setOnRatingBarChangeListener { _, rating, fromUser ->
             if (fromUser) {
                 viewModel.updateRating(movieId, rating)
-                ratingTextView.text = "Your rating: $rating / 5.0"
+                updateRatingText(rating)
             }
         }
 
-        // Bouton Watchlist
         watchlistButton.setOnClickListener {
-            showWatchlistDialog()
+            viewModel.loadAllWatchlists()
         }
     }
 
     private fun observeViewModel() {
-        // Observer les détails du film
         viewModel.movieDetails.observe(viewLifecycleOwner) { details ->
-            titleTextView.text = details.title
-            releaseDateTextView.text = "Release Date: ${details.releaseDate ?: "Unknown"}"
-
-            if (details.runtime != null) {
-                runtimeTextView.text = "Runtime: ${details.runtime} min"
-                runtimeTextView.visibility = View.VISIBLE
-            } else {
-                runtimeTextView.visibility = View.GONE
-            }
-
-            overviewTextView.text = details.overview ?: "No synopsis available"
-
-            val director = details.credits?.crew?.firstOrNull { it.job == "Director" }
-            directorTextView.text = if (director != null) {
-                "Directed by ${director.name}"
-            } else {
-                "Director unknown"
-            }
-
-            val cast = details.credits?.cast?.take(3)?.joinToString(", ") { it.name }
-            castTextView.text = cast ?: "Cast unknown"
-
-            val genres = details.genres?.joinToString(", ") { it.name }
-            genresTextView.text = genres ?: "No genres"
-
-            if (details.voteAverage != null) {
-                tmdbRatingTextView.text = "TMDB Rating: %.1f/10".format(details.voteAverage)
-            }
-
-            val posterUrl = if (details.posterPath != null) {
-                Constants.IMAGE_BASE_URL + details.posterPath
-            } else {
-                null
-            }
-
-            Glide.with(this)
-                .load(posterUrl)
-                .placeholder(R.mipmap.ic_launcher)
-                .error(R.mipmap.ic_launcher)
-                .into(posterImageView)
+            details?.let { displayMovieDetails(it) }
         }
 
-        // Observer le film local
-        viewModel.localMovie.observe(viewLifecycleOwner) { movie ->
-            if (movie != null) {
-                // Mettre à jour la RatingBar
-                if (movie.rating > 0) {
-                    ratingBar.rating = movie.rating
-                    ratingTextView.text = "Your rating: ${movie.rating} / 5.0"
-                }
-
-                // Mettre à jour l'étoile de favoris
-                isFavorite = movie.isFavorite
-                updateFavoriteStar(isFavorite)
-
-                // Mettre à jour le bouton Watchlist
-                watchlistButton.text = if (movie.watchlistId != null) {
-                    "Remove from Watchlist"
-                } else {
-                    "Add to Watchlist"
-                }
-            } else {
-                // Pas encore en BDD → étoile vide
-                updateFavoriteStar(false)
-            }
-        }
-
-        // Observer les erreurs
         viewModel.errorMessage.observe(viewLifecycleOwner) { error ->
-            error?.let {
-                Toast.makeText(requireContext(), it, Toast.LENGTH_LONG).show()
-                viewModel.clearMessages()
-            }
+            error?.let { Toast.makeText(requireContext(), it, Toast.LENGTH_LONG).show() }
         }
 
-        // Observer les succès
-        viewModel.successMessage.observe(viewLifecycleOwner) { success ->
-            success?.let {
-                Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
-                viewModel.clearMessages()
+        viewModel.isFavorite.observe(viewLifecycleOwner) { isFavorite ->
+            updateFavoriteStar(isFavorite)
+        }
+
+        viewModel.userRating.observe(viewLifecycleOwner) { rating ->
+            ratingBar.rating = rating
+            updateRatingText(rating)
+        }
+
+        viewModel.allWatchlists.observe(viewLifecycleOwner) { watchlists ->
+            if (watchlists.isNotEmpty()) {
+                showWatchlistDialog(watchlists)
+            } else {
+                Toast.makeText(requireContext(), "No watchlists found. Create one first!", Toast.LENGTH_SHORT).show()
             }
         }
     }
 
-    private fun showWatchlistDialog() {
-        val watchlists = viewModel.watchlists.value
-        if (watchlists.isNullOrEmpty()) {
-            Toast.makeText(requireContext(), "Créez d'abord une watchlist", Toast.LENGTH_SHORT).show()
-            return
+    private fun showWatchlistDialog(watchlists: List<com.example.cinephile.data.database.entities.WatchlistEntity>) {
+        val dialog = AddToWatchlistDialog(watchlists) { selectedWatchlist ->
+            viewModel.addToWatchlist(movieId, selectedWatchlist.id)
+            Toast.makeText(requireContext(), "Added to ${selectedWatchlist.name}", Toast.LENGTH_SHORT).show()
         }
-
-        val names = watchlists.map { it.name }.toTypedArray()
-        AlertDialog.Builder(requireContext())
-            .setTitle("Ajouter à une watchlist")
-            .setItems(names) { _, index ->
-                val selected = watchlists[index]
-                viewModel.addToWatchlist(movieId, selected.id, selected.name)
-            }
-            .setNegativeButton("Annuler", null)
-            .show()
+        dialog.show(parentFragmentManager, "AddToWatchlistDialog")
     }
 
-    /**
-     * Mettre à jour l'icône de l'étoile
-     * @param isFavorite true = étoile pleine, false = étoile vide
-     */
+    private fun displayMovieDetails(details: com.example.cinephile.data.api.models.MovieDetails) {
+        titleTextView.text = details.title
+        releaseDateTextView.text = "Release Date: ${details.releaseDate ?: "Unknown"}"
+        runtimeTextView.text = "Runtime: ${details.runtime ?: 0} min"
+        overviewTextView.text = details.overview ?: "No synopsis available"
+
+        val genres = details.genres?.joinToString(", ") { it.name } ?: "Unknown"
+        genresTextView.text = "Genres: $genres"
+
+        val rating = details.voteAverage ?: 0.0
+        tmdbRatingTextView.text = "TMDB Rating: %.1f/10".format(rating)
+
+        val director = details.credits?.crew?.firstOrNull { it.job == "Director" }
+        directorTextView.text = if (director != null) "Directed by ${director.name}" else "Director unknown"
+
+        val cast = details.credits?.cast?.take(3)?.joinToString(", ") { it.name } ?: "Unknown"
+        castTextView.text = "Cast: $cast"
+
+        val posterUrl = if (details.posterPath != null) Constants.IMAGE_BASE_URL + details.posterPath else null
+        Glide.with(this).load(posterUrl).placeholder(R.mipmap.ic_launcher).error(R.mipmap.ic_launcher).into(posterImageView)
+    }
+
     private fun updateFavoriteStar(isFavorite: Boolean) {
-        if (isFavorite) {
-            // Étoile pleine (jaune)
-            favoriteButton.setImageResource(android.R.drawable.star_big_on)
-        } else {
-            // Étoile vide (contour)
-            favoriteButton.setImageResource(android.R.drawable.star_big_off)
-        }
+        favoriteButton.setImageResource(
+            if (isFavorite) android.R.drawable.star_big_on else android.R.drawable.star_big_off
+        )
+    }
+
+    private fun updateRatingText(rating: Float) {
+        ratingTextView.text = if (rating > 0) "Your rating: %.1f/5".format(rating) else "Not rated yet"
     }
 }

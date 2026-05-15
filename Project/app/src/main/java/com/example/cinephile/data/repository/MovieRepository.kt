@@ -6,6 +6,7 @@ import com.example.cinephile.data.api.models.Movie
 import com.example.cinephile.data.api.models.MovieDetails
 import com.example.cinephile.data.database.AppDatabase
 import com.example.cinephile.data.database.entities.MovieEntity
+import com.example.cinephile.data.database.entities.WatchlistMovieCrossRef
 import com.example.cinephile.utils.Constants
 import kotlinx.coroutines.flow.Flow
 
@@ -107,10 +108,10 @@ class MovieRepository(context: Context) {
     val favoriteMovies: Flow<List<MovieEntity>> = movieDao.getFavoriteMovies()
 
     /**
-     * Observer les films d'une watchlist
+     * Observer les films d'une watchlist (nouveau système avec CrossRef)
      */
     fun getMoviesInWatchlist(watchlistId: Int): Flow<List<MovieEntity>> {
-        return movieDao.getMoviesInWatchlist(watchlistId)
+        return watchlistDao.getMoviesInWatchlist(watchlistId)
     }
 
     /**
@@ -127,30 +128,29 @@ class MovieRepository(context: Context) {
     /**
      * Convertir Movie (API) → MovieEntity (Database)
      */
-    private fun convertToEntity(movie: Movie, watchlistId: Int? = null): MovieEntity {
+    private fun convertToEntity(movie: Movie): MovieEntity {
         return MovieEntity(
             id = movie.id,
             title = movie.title,
             posterPath = movie.posterPath,
             releaseDate = movie.releaseDate,
             overview = movie.overview,
-            director = null, // Pas disponible dans Movie (seulement dans MovieDetails)
-            cast = null,
-            rating = 0f,
-            isFavorite = false,
-            watchlistId = watchlistId
+            voteAverage = movie.voteAverage ?: 0.0
         )
     }
 
     /**
      * Convertir MovieDetails (API) → MovieEntity (Database)
      */
-    private fun convertDetailsToEntity(details: MovieDetails, watchlistId: Int? = null): MovieEntity {
+    private fun convertDetailsToEntity(details: MovieDetails): MovieEntity {
         // Extraire le réalisateur depuis les crédits
         val director = details.credits?.crew?.find { it.job == "Director" }?.name
 
         // Extraire les 5 premiers acteurs
         val cast = details.credits?.cast?.take(5)?.joinToString(", ") { it.name }
+
+        // Extraire les genres
+        val genres = details.genres?.joinToString(", ") { it.name }
 
         return MovieEntity(
             id = details.id,
@@ -158,11 +158,11 @@ class MovieRepository(context: Context) {
             posterPath = details.posterPath,
             releaseDate = details.releaseDate,
             overview = details.overview,
+            voteAverage = details.voteAverage ?: 0.0,
+            runtime = details.runtime,
             director = director,
             cast = cast,
-            rating = 0f,
-            isFavorite = false,
-            watchlistId = watchlistId
+            genres = genres
         )
     }
 
@@ -176,29 +176,53 @@ class MovieRepository(context: Context) {
     suspend fun addMovieToCurrentWatchlist(movie: Movie) {
         // 1. Récupérer la watchlist actuelle
         val currentWatchlist = watchlistDao.getCurrentWatchlist()
+            ?: return  // Pas de watchlist actuelle
 
-        // 2. Convertir et insérer
-        val movieEntity = convertToEntity(movie, currentWatchlist?.id)
-        movieDao.insert(movieEntity)
+        // 2. Créer/mettre à jour le film dans la BDD
+        var movieEntity = movieDao.getMovieById(movie.id)
+        if (movieEntity == null) {
+            movieEntity = convertToEntity(movie)
+            movieDao.insert(movieEntity)
+        }
+
+        // 3. Créer la liaison watchlist-movie
+        val crossRef = WatchlistMovieCrossRef(
+            watchlistId = currentWatchlist.id,
+            movieId = movie.id
+        )
+        watchlistDao.addMovieToWatchlist(crossRef)
     }
 
     /**
-     * Ajouter les détails d'un film à la watchlist
+     * Ajouter un film à une watchlist spécifique
      */
-    suspend fun addMovieDetailsToWatchlist(details: MovieDetails, watchlistId: Int) {
-        val movieEntity = convertDetailsToEntity(details, watchlistId)
-        movieDao.insert(movieEntity)
+    suspend fun addMovieToWatchlist(movieId: Int, watchlistId: Int) {
+        // 1. Vérifier si le film existe
+        var movieEntity = movieDao.getMovieById(movieId)
+        if (movieEntity == null) {
+            // Charger depuis l'API si pas en BDD
+            val details = getMovieDetails(movieId)
+            if (details != null) {
+                movieEntity = convertDetailsToEntity(details)
+                movieDao.insert(movieEntity)
+            } else {
+                return  // Film introuvable
+            }
+        }
+
+        // 2. Créer la liaison
+        val crossRef = WatchlistMovieCrossRef(
+            watchlistId = watchlistId,
+            movieId = movieId
+        )
+        watchlistDao.addMovieToWatchlist(crossRef)
     }
 
     /**
      * Retirer un film d'une watchlist
      */
-    suspend fun removeMovieFromWatchlist(movieId: Int) {
-        val movie = movieDao.getMovieById(movieId)
-        if (movie != null) {
-            val updatedMovie = movie.copy(watchlistId = null)
-            movieDao.update(updatedMovie)
-        }
+    suspend fun removeMovieFromWatchlist(movieId: Int, watchlistId: Int) {
+        watchlistDao.removeMovieFromWatchlistById(watchlistId, movieId)
     }
 
     /**
@@ -207,7 +231,7 @@ class MovieRepository(context: Context) {
     suspend fun toggleFavorite(movieId: Int) {
         val movie = movieDao.getMovieById(movieId)
         if (movie != null) {
-            movieDao.updateFavoriteStatus(movieId, !movie.isFavorite)
+            movieDao.updateFavorite(movieId, !movie.isFavorite)
         }
     }
 
@@ -215,6 +239,16 @@ class MovieRepository(context: Context) {
      * Noter un film (0.5 - 5.0)
      */
     suspend fun rateMovie(movieId: Int, rating: Float) {
+        // Créer le film s'il n'existe pas
+        var movie = movieDao.getMovieById(movieId)
+        if (movie == null) {
+            val details = getMovieDetails(movieId)
+            if (details != null) {
+                movie = convertDetailsToEntity(details)
+                movieDao.insert(movie)
+            }
+        }
+
         movieDao.updateRating(movieId, rating)
     }
 
