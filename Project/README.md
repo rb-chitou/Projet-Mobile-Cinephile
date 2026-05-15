@@ -3,31 +3,53 @@
 ## 1. Fonctionnalités
 
 ### Recherche
-<!-- Capture d'écran -->
+
+L'écran de recherche et l'écran d'acceuil de l'application, il permet à l'utilisateur de parcours la base de données des films en recherchant par nom, ou bien avec un systèmes de tri (par titre, par année, par popularité ou par note) et de filtre (par note minimum, par année ou par genre). En cliquant sur un film on accède à sa page "Détails" et lors d'un appuie prolongé un pop-up s'affiche pour ajouter le films à une watchlist
+
+<p align="center">
+  <img src="screenshots/search.png" height="400" style="margin-right:10px;">
+  <img src="screenshots/search_filters.png" height="400" style="margin-right:10px;">
+  <img src="screenshots/search_appui_prolonge.png" height="400">
+</p>
+
 
 ### Détails d'un film
-<!-- Capture d'écran -->
+
+La page détails d'un film permet à l'utilisateur d'avoir toutes les infos du film. Il peut revenir à la page de recherche, ajouter le film en favori, noter le film et l'ajouter à une watchlist
+
+<p align="center">
+  <img src="screenshots/details1.png" height="600" style="margin-right:10px;">
+  <img src="screenshots/details2.png" height="600">
+</p>
 
 ### Watchlist
 
 L'écran Watchlist permet à l'utilisateur de créer et gérer ses listes de films. Il peut créer une nouvelle watchlist via le bouton +, la renommer ou la supprimer. En cliquant sur une watchlist, il accède à la liste de ses films.
 
-![Watchlist](screenshots/watchlist.png)
+<img src="screenshots/watchlist.png" width="300">
 
 ### Détails d'une Watchlist
 
 Cet écran affiche tous les films d'une watchlist. Chaque film est présenté avec son affiche et son année de sortie. L'utilisateur peut supprimer un film de la liste ou cliquer dessus pour voir ses détails complets.
 
-![Watchlist Details](screenshots/watchlist_details.png)
+<img src="screenshots/watchlist_details.png" width="300">
 
 ### Quiz
-<!-- Capture d'écran -->
+
+Cet écran permet de créer et jouer à des quiz en fonction d'une watchlist. Le bouton en bas à droite sert à ouvrir le pop-up de création de quiz. Il peut ensuite cliquer sur n'importe lequel de ses quiz pour pouvoir y jouer. Les questions sont générées automatiquement, chaque quiz fait 10 questions.
+
+<p align="center">
+  <img src="screenshots/quiz.png" height="400" style="margin-right:10px;">
+  <img src="screenshots/quiz_creation.png" height="400" style="margin-right:10px;">
+  <img src="screenshots/quiz_exemple.png" height="400">
+</p>
 
 ### Recommandations
 
 L'écran Recommandations propose une liste de films personnalisée basée sur les films favoris et notés par l'utilisateur. L'algorithme récupère les films similaires à chaque film aimé via l'API TMDB, les classe par fréquence d'apparition, et affiche les 20 meilleurs résultats. En cliquant sur un film, l'utilisateur accède à sa page de détails.
 
-![Recommendations](screenshots/recommendations.png)
+
+<img src="screenshots/recommendations.png" width="300">
 
 ---
 
