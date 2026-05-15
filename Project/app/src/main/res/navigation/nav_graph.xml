@@ -58,6 +58,10 @@
     <fragment
         android:id="@+id/recommendationFragment"
         android:name="com.example.cinephile.ui.recommendation.RecommendationFragment"
-        android:label="Recommendations" />
+        android:label="Recommendations">
+        <action
+            android:id="@+id/action_recommendation_to_details"
+            app:destination="@id/detailsFragment" />
+    </fragment>
 
 </navigation>
