@@ -42,6 +42,12 @@ class WatchlistDetailsFragment : Fragment() {
 
         adapter = WatchlistDetailsAdapter(
             movies = emptyList(),
+            onClick = { movie ->
+                findNavController().navigate(
+                    R.id.action_watchlistDetails_to_details,
+                    androidx.core.os.bundleOf("movieId" to movie.id)
+                )
+            },
             onDelete = { movie -> viewModel.removeMovie(watchlistId, movie.id) }
         )
 

@@ -43,6 +43,9 @@
         <argument
             android:name="watchlistName"
             app:argType="string" />
+        <action
+            android:id="@+id/action_watchlistDetails_to_details"
+            app:destination="@id/detailsFragment" />
     </fragment>
 
     <!-- Fragment quiz -->

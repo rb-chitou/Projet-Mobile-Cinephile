@@ -120,6 +120,10 @@ class DetailsFragment : Fragment() {
                 Toast.makeText(requireContext(), "No watchlists found. Create one first!", Toast.LENGTH_SHORT).show()
             }
         }
+
+        viewModel.isInWatchlist.observe(viewLifecycleOwner) { inWatchlist ->
+            watchlistButton.text = if (inWatchlist) "In Watchlist ✓" else "Add to Watchlist"
+        }
     }
 
     private fun showWatchlistDialog(watchlists: List<com.example.cinephile.data.database.entities.WatchlistEntity>) {

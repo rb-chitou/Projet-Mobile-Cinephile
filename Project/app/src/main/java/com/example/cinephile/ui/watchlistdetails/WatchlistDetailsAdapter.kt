@@ -14,6 +14,7 @@ import com.example.cinephile.utils.Constants
 
 class WatchlistDetailsAdapter(
     private var movies: List<MovieEntity>,
+    private val onClick: (MovieEntity) -> Unit,
     private val onDelete: (MovieEntity) -> Unit
 ) : RecyclerView.Adapter<WatchlistDetailsAdapter.MovieViewHolder>() {
 
@@ -48,9 +49,8 @@ class WatchlistDetailsAdapter(
             .error(R.mipmap.ic_launcher)
             .into(holder.posterIv)
 
-        holder.deleteBtn.setOnClickListener {
-            onDelete(movie)
-        }
+        holder.itemView.setOnClickListener { onClick(movie) }
+        holder.deleteBtn.setOnClickListener { onDelete(movie) }
     }
 
     override fun getItemCount() = movies.size

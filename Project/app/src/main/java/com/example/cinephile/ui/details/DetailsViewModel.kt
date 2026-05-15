@@ -35,6 +35,9 @@ class DetailsViewModel(application: Application) : AndroidViewModel(application)
     private val _allWatchlists = MutableLiveData<List<WatchlistEntity>>()
     val allWatchlists: LiveData<List<WatchlistEntity>> = _allWatchlists
 
+    private val _isInWatchlist = MutableLiveData<Boolean>()
+    val isInWatchlist: LiveData<Boolean> = _isInWatchlist
+
     fun loadMovieDetails(movieId: Int) {
         viewModelScope.launch {
             try {
@@ -54,6 +57,7 @@ class DetailsViewModel(application: Application) : AndroidViewModel(application)
         val movie = movieDao.getMovieById(movieId)
         _isFavorite.value = movie?.isFavorite ?: false
         _userRating.value = movie?.userRating ?: 0f
+        _isInWatchlist.value = watchlistDao.getWatchlistsContainingMovie(movieId).isNotEmpty()
     }
 
     fun toggleFavorite(movieId: Int) {
@@ -101,6 +105,7 @@ class DetailsViewModel(application: Application) : AndroidViewModel(application)
                 movieId = movieId
             )
             watchlistDao.addMovieToWatchlist(crossRef)
+            _isInWatchlist.value = true
         }
     }
 
