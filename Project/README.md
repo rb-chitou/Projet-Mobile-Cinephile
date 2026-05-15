@@ -1,171 +1,94 @@
-# Project *Cinephile* - Movie Exploration, Quiz and Recommendation
+# Cinéphile - Exploration de films, Quiz et Recommandations
 
-## Objective
+## 1. Fonctionnalités
 
-Develop an app that uses the Tmdb (The Movie DataBase) API to allow users to:
+### Recherche
+<!-- Capture d'écran -->
 
-- Search for movies
-- Give a rating to movies between 0.5 and 5 stars
-- Mark movies as favorite
-- Manage watchlists
-- Create and play quiz based on  watchlists
-- Obtain personnalized recommandations based on the rated movies and the favorite movies of the user
+### Détails d'un film
+<!-- Capture d'écran -->
 
-## Submission guidelines
+### Watchlist
 
-- This project must be completed in pairs
-- You can develop your project in the `Project` folder of your `mobile-application-development` git repository
-- Don't forget to commit and push your final project 
+L'écran Watchlist permet à l'utilisateur de créer et gérer ses listes de films. Il peut créer une nouvelle watchlist via le bouton +, la renommer ou la supprimer. En cliquant sur une watchlist, il accède à la liste de ses films.
 
+![Watchlist](screenshots/watchlist.png)
 
-- Project deadline: **coming soon**. Any commits made after this deadline will not be considered
-- Projects demonstrations will be held the **xxx**. A schedule with your presentation time will be provided.
+### Détails d'une Watchlist
 
-## Report and video
+Cet écran affiche tous les films d'une watchlist. Chaque film est présenté avec son affiche et son année de sortie. L'utilisateur peut supprimer un film de la liste ou cliquer dessus pour voir ses détails complets.
 
-* A report must be provided in a `README.md` file and should include the three following sections:
-
-   - A first section summarizing the functionalities of your app and including some illustrative screenshots.
-
-   - A second, more technical section describing your app architecture using a diagram and explaining the implementation choices made.
-
-   - A third section outlining the technical problems that are remain unsolved.
-
-   - A screenshot of your git commit history (showing author names) including a
-   brief commentary on 2-3 significant commits (e.g. improving a feature, fixing a bug, refactoring code, etc.)
-
-   **Each team member must write their own paragraph** (150-200 words) describing:
-
-   - Your specific contributions to the codebase (with file/class names)
-   - One feature you're particularly proud of and why
-   - One thing you struggled with and how your partner helped (or didn't)
-   - What you learned about Android development that surprised you
-   - Estimated percentage of contribution to the project
-
-* A video file of maximum 2 minutes that includes:
-
-   - a live screen recording of your app in action, presenting its main features
-   - your voice explaining the demonstrated features
-    
-## Demonstration (December 1st)
-
-During your presentation, you will be asked to:
-- Explain specific lines of code chosen randomly from your project
-- Modify a small feature live (e.g., change the color of a button, add a new field to a data class, etc.)
-
-Be prepared to answer questions about your code and the design choices you made.
-
-
-## Specifications
-
-The app is composed of a **single activity** and **multiple fragments**. Each screen of the app is hosted by a dedicated fragment.
-The navigation between the screens is based on a **bottom navigation bar**. 
-
-The app is composed of the following elements:
-
-### Search screen
-
-The search screen enables the user to search for movies.
-It is composed of:
-
-  - a search bar
-  - a filtering system enabling to search by title, by year, by movie director, by genre, by actors etc.
-  - a button to launch the search
-
-The results are displayed in a `RecyclerView` under the search button. The items should be displayed as a **scrollable grid**. 
-
-Items should display:
-- the movie poster as an image
-- the movie title
-- the movie director
-- the release date.
-
-When an item is clicked, the details of the item are displayed in the "Details screen"
-
-When an item is long clicked, the item is added to the **current watchlist**.
-
-
-### Details screen
-
-This screen shows detailed informations regarding a specific movie.
-This screen should include:
-- movie poster, title, synopsis, release date, director, cast, etc.
-- a rating system (`RatingBar`) allowing users to rate the movie from 0.5 to 5 stars (by 0.5 increments)
-- a button to mark/unmark the movie as favorite
-- a button to add/remove the movie to/from the current watchlist
-
-### Watchlist screen
-
-This screen manages the watchlists of the user.
-It should display the list of the existing watchlists, including the current watchlist.
-At each time, there is always a current watchlist (eventually empty if this is the first time the app is launched).
-You should implement a mechanism enabling the user to change the current watchlist.
-Each watchlist has a name that is generated automatically, but that can be changed by the user.
-
-When a watchlist is clicked, the list of its movies is displayed in the "Watchlist details screen"
-
-### Watchlist details screen
-
-This screen displays the list of the movies of a watchlist.
-A movie can be removed from the watchlist by clicking on a delete icon.
-When an item is clicked, the details of the item are displayed in the "Details screen".
-
-### Quiz screen
-
-The screen allows the user to list, create, manage the local quiz.
-A quiz is associated to a watchlist.
-
-When the user clicks on a quiz, it displays a dedicated screen with all the informations on a specific quiz:
-
-- Name of the quiz
-- Name of the watchlist associated to the quiz
-- A button to launch the quiz
-
-The questions are generated automatically:
-- each question refer to a movie of the associated watchlist (for example: "what is the release date of "Rambo" movie?", "what is the main actress of "Titanic" movie?", "what is the main director of "Alien" movie?, ...)
-- your are free to implement your own strategy to generate  questions.
-
-### Recommandation screen
-
-This screen displays a list of recommended movies based on the favorite movies and the rated movies of the user.
-The recommandation must not be based on the Tmdb API recommandation system, but on your **own algorithm**.
-It's up to you to define the algorithm used to provide recommandations.
-
-### Local database
-
-The watchlists and quiz are stored in a local app database (you can use Room).
-
-## Implementation choices 
-
-Some screens are not described in detail: it’s up to you to propose implementation options.
-
-## Mandatory features
-
-Your project must:
-
-- be developed for Android using native code (Kotlin)
-- be robust to configuration changes
-- contain at least one RecyclerView 
-- contain at least one ViewModel
-- use fragments for navigation between screens
-- contain a local SQLite database
-- use Retrofit to access the Tmdb API
-- be based on a MVVM architecture
-- propose a quiz generation algorithm
-- propose a recommandation algorithm based on the favorite movies of the user
-
-
-## Optional Advanced Features
+![Watchlist Details](screenshots/watchlist_details.png)
 
 ### Quiz
-- A scoring system
-- A history of played quiz with the corresponding scores
-- A timer for each question, and a scoring system based on the time taken to answer
-- Different types of questions (multiple choice, open-ended questions, ...)
-- Different levels of difficulty for the questions
-- Different game modes (timed quiz, survival mode, ...)
+<!-- Capture d'écran -->
 
-### Offline mode
+### Recommandations
 
-   - Cache recent searches or playlists for offline access.  
+L'écran Recommandations propose une liste de films personnalisée basée sur les films favoris et notés par l'utilisateur. L'algorithme récupère les films similaires à chaque film aimé via l'API TMDB, les classe par fréquence d'apparition, et affiche les 20 meilleurs résultats. En cliquant sur un film, l'utilisateur accède à sa page de détails.
+
+![Recommendations](screenshots/recommendations.png)
+
+---
+
+## 2. Architecture
+
+### Diagramme
+
+<!-- Ajouter le diagramme d'architecture ici -->
+
+### Choix d'implémentation
+
+L'application suit une architecture **MVVM** (Model-View-ViewModel) :
+
+- **Model** : base de données Room (watchlists, films, quiz) + API TMDB via Retrofit
+- **View** : Fragments (un par écran) + layouts XML
+- **ViewModel** : un ViewModel par fragment, gère l'état de l'interface et la logique métier
+
+La **navigation** est gérée par le Navigation Component avec une `BottomNavigationView`.
+
+La **base de données locale** utilise Room avec les tables suivantes :
+- `movies` — films sauvegardés par l'utilisateur (favoris, notés)
+- `watchlists` — watchlists créées par l'utilisateur
+- `watchlist_movie_cross_ref` — relation many-to-many entre watchlists et films
+- `quiz` — quiz associés aux watchlists
+
+Le **chargement des images** est géré par Glide.
+
+---
+
+## 3. Problèmes non résolus
+
+<!-- Lister les problèmes restants ici -->
+
+---
+
+## 4. Historique Git
+
+![Commits 1](screenshots/commits1.png)
+![Commits 2](screenshots/commits2.png)
+
+### Commits significatifs
+
+- **"Implement recommendation screen with custom algorithm based on favorites and ratings"** — implémentation d'un algorithme de recommandation personnalisé basé sur les films favoris et notés, utilisant les films similaires de l'API TMDB.
+
+<!--  ajoute ici un commentaire sur 1 ou 2 de tes commits significatifs -->
+
+---
+
+## 5. Contributions
+
+### Rofick Chitou
+
+J'ai principalement travaillé sur la gestion des watchlists et les recommandations. Mes contributions incluent les classes `WatchlistFragment`, `WatchlistAdapter`, `WatchlistViewModel`, `WatchlistDetailsFragment`, `WatchlistDetailsAdapter`, `WatchlistDetailsViewModel`, `RecommendationFragment`, `RecommendationAdapter` et `RecommendationViewModel`. J'ai également contribué au thème visuel de l'application.
+
+La fonctionnalité dont je suis le plus fier est le thème sombre rouge inspiré de Netflix, qui donne à l'application une identité visuelle cohérente et soignée.
+
+La partie la plus difficile a été la navigation entre les fragments, notamment le passage d'arguments (comme l'identifiant de la watchlist) entre les écrans via le Navigation Component. J'ai dû bien comprendre le fonctionnement du `nav_graph.xml` et des `bundleOf` pour faire communiquer les fragments correctement.
+
+Ce projet m'a permis de mieux comprendre la programmation mobile Android, notamment l'architecture MVVM et le cycle de vie des fragments, ce qui m'a surpris par sa complexité comparé au développement web.
+
+Ma contribution estimée est de 50%.
+
+### Ecris ta contribution Ici
 
