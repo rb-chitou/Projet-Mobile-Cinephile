@@ -249,7 +249,6 @@ class SearchFragment : Fragment() {
         // ÉTAPE 2 : Scroll en haut de la liste
         recyclerView.smoothScrollToPosition(0)
 
-        Toast.makeText(requireContext(), "Applying filters...", Toast.LENGTH_SHORT).show()
     }
 
     private fun getGenreId(genreName: String): Int {
@@ -280,7 +279,6 @@ class SearchFragment : Fragment() {
                 Toast.makeText(requireContext(), "No movies found", Toast.LENGTH_SHORT).show()
             } else {
                 val sortBy = sortBySpinner.selectedItem.toString()
-                Toast.makeText(requireContext(), "Found ${movies.size} movies • Sorted by: $sortBy", Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -291,7 +289,6 @@ class SearchFragment : Fragment() {
 
         viewModel.errorMessage.observe(viewLifecycleOwner) { error ->
             error?.let {
-                Toast.makeText(requireContext(), it, Toast.LENGTH_LONG).show()
                 viewModel.clearError()
             }
         }
@@ -303,17 +300,16 @@ class SearchFragment : Fragment() {
                     viewModel.addMovieToWatchlist(movie, selectedWatchlist.id)
                 }
                 dialog.show(parentFragmentManager, "AddToWatchlistDialog")
-                viewModel.clearWatchlists() // ← ajouter cette ligne
-            } else if (watchlists.isEmpty() && movie != null) { // ← vérifier aussi que movie != null
+                viewModel.clearWatchlists()
+            } else if (watchlists.isEmpty() && movie != null) {
                 Toast.makeText(requireContext(), "No watchlists found. Create one first!", Toast.LENGTH_SHORT).show()
-                viewModel.clearWatchlists() // ← et ici aussi
+                viewModel.clearWatchlists()
             }
         }
 
         // Observer watchlist message
         viewModel.watchlistMessage.observe(viewLifecycleOwner) { message ->
             message?.let {
-                Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
                 viewModel.clearWatchlistMessage()
             }
         }
@@ -336,7 +332,6 @@ class SearchFragment : Fragment() {
                 movies.sortedByDescending { it.voteAverage ?: 0.0 }
             }
             else -> {
-                // "Popular Movies" : garde l'ordre de l'API (déjà trié par popularité)
                 movies
             }
         }

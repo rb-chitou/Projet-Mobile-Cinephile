@@ -129,7 +129,6 @@ class DetailsFragment : Fragment() {
     private fun showWatchlistDialog(watchlists: List<com.example.cinephile.data.database.entities.WatchlistEntity>) {
         val dialog = AddToWatchlistDialog(watchlists) { selectedWatchlist ->
             viewModel.addToWatchlist(movieId, selectedWatchlist.id)
-            Toast.makeText(requireContext(), "Added to ${selectedWatchlist.name}", Toast.LENGTH_SHORT).show()
         }
         dialog.show(parentFragmentManager, "AddToWatchlistDialog")
     }
