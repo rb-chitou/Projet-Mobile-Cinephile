@@ -4,9 +4,11 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageButton
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.cinephile.R
@@ -31,6 +33,9 @@ class WatchlistDetailsFragment : Fragment() {
         val watchlistName = arguments?.getString("watchlistName") ?: ""
 
         view.findViewById<TextView>(R.id.watchlist_title_tv).text = watchlistName
+        view.findViewById<ImageButton>(R.id.back_btn).setOnClickListener {
+            findNavController().navigateUp()
+        }
 
         adapter = WatchlistDetailsAdapter(
             movies = emptyList(),

@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.asLiveData
 import com.example.cinephile.data.api.RetrofitInstance
 import com.example.cinephile.data.api.models.MovieDetails
 import com.example.cinephile.data.database.AppDatabase
@@ -20,6 +21,8 @@ class DetailsViewModel(application: Application) : AndroidViewModel(application)
     private val database = AppDatabase.getDatabase(application)
     private val movieDao = database.movieDao()
     private val watchlistDao = database.watchlistDao()
+
+    val watchlists = watchlistDao.getAllWatchlists().asLiveData()
 
     // Détails du film depuis l'API
     private val _movieDetails = MutableLiveData<MovieDetails>()
@@ -179,6 +182,30 @@ class DetailsViewModel(application: Application) : AndroidViewModel(application)
 
             } catch (e: Exception) {
                 _errorMessage.value = "Error updating watchlist: ${e.message}"
+            }
+        }
+    }
+
+    /**
+     * Ajouter le film dans une watchlist spécifique
+     */
+    fun addToWatchlist(movieId: Int, watchlistId: Int, watchlistName: String) {
+        viewModelScope.launch {
+            try {
+                var movie = movieDao.getMovieById(movieId)
+                val details = _movieDetails.value ?: return@launch
+
+                if (movie == null) {
+                    movie = convertDetailsToEntity(details, watchlistId = watchlistId)
+                    movieDao.insert(movie)
+                } else {
+                    movieDao.update(movie.copy(watchlistId = watchlistId))
+                }
+
+                _localMovie.value = movieDao.getMovieById(movieId)
+                _successMessage.value = "Added to \"$watchlistName\""
+            } catch (e: Exception) {
+                _errorMessage.value = "Error adding to watchlist: ${e.message}"
             }
         }
     }
