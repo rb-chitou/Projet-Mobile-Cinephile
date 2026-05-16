@@ -25,4 +25,16 @@ class WatchlistViewModel(application: Application) : AndroidViewModel(applicatio
             watchlistDao.delete(watchlist)
         }
     }
+
+    fun setCurrentWatchlist(watchlistId: Int) {
+        viewModelScope.launch {
+            watchlistDao.setCurrentWatchlist(watchlistId)
+        }
+    }
+
+    fun renameWatchlist(watchlist: WatchlistEntity, newName: String) {
+        viewModelScope.launch {
+            watchlistDao.update(watchlist.copy(name = newName))
+        }
+    }
 }
